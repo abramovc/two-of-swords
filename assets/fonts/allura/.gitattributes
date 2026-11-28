@@ -1,0 +1,2 @@
+# Preserve the pinned upstream license bytes, including CRLF and trailing spaces.
+OFL.txt -text -whitespace

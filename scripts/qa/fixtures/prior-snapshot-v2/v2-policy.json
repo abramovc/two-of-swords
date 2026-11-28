@@ -1,0 +1,705 @@
+{
+  "base": "prior-snapshot-v2",
+  "actor": {
+    "organizationId": "c132a8cf-163e-4f8d-b659-eae19899e900",
+    "userId": "0047366a-51d1-4ac9-a988-79fa5c964ba1"
+  },
+  "opportunityId": "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+  "executionId": "b562bf68-57ba-40ca-a988-a6f27bd07362",
+  "person": {
+    "id": "fd2c1058-81c8-4a51-8fc1-3c70ec9182dd",
+    "name": "Alex Sample",
+    "first_name": "Alex",
+    "last_name": "Sample",
+    "titles": [
+      {
+        "title": "Registered Agent"
+      }
+    ]
+  },
+  "business": {
+    "object": "business",
+    "id": "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+    "external_id": "tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362",
+    "unique_external_id": "tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362",
+    "people": [
+      {
+        "id": "fd2c1058-81c8-4a51-8fc1-3c70ec9182dd",
+        "name": "Alex Sample",
+        "first_name": "Alex",
+        "last_name": "Sample",
+        "titles": [
+          {
+            "title": "Registered Agent"
+          }
+        ]
+      }
+    ],
+    "orders": [
+      {
+        "object": "order",
+        "id": "301f2244-6d11-402a-a844-316667d19a8b",
+        "business_id": "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "product": "business_enrichment",
+        "subproducts": [],
+        "status": "completed"
+      }
+    ]
+  },
+  "statements": [
+    {
+      "sql": "insert into organizations(id,name,slug) values($1::uuid,'QA970 captured v2',$2)",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "c132a8cf-163e-4f8d-b659-eae19899e900"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "insert into users(id,email,name) values($1::uuid,$2,'Synthetic reviewer')",
+      "params": [
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "qa970-0047366a-51d1-4ac9-a988-79fa5c964ba1@example.test"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "insert into organization_memberships(organization_id,user_id,role,status) values($1::uuid,$2::uuid,'admin','active')",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "\n      with actor_membership as materialized (\n        select user_id, organization_id from organization_memberships\n        where organization_id = $1 and user_id = $2\n          and status = 'active'\n        for share\n      )\n      insert into opportunities (\n        id, organization_id, created_by_user_id, owner_user_id, assignee_user_id,\n        source, start_operation_id, intake, internal_autocomplete, working_state, status, waiting_on\n      )\n      select gen_random_uuid(), organization_id, user_id, user_id, user_id,\n        'internal_manual', $3::uuid, $4::jsonb, $5::jsonb, $6::jsonb, 'new', 'payline'\n      from actor_membership\n      on conflict (organization_id, created_by_user_id, start_operation_id) do nothing\n    ",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "96a52e78-209b-4863-af6c-af95c04595e0",
+        "{}",
+        "{\"candidateReference\":\"qa970\",\"selectedCandidate\":{\"name\":\"Synthetic 970 LLC\",\"address\":\"1 Example St, Dover, DE 19901\"}}",
+        "{\"ownerDefaultsVersion\":2,\"fields\":{\"business_legal_name\":{\"current\":{\"value\":\"Synthetic 970 LLC\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"legal_address\":{\"current\":{\"value\":\"1 Example St\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"legal_city\":{\"current\":{\"value\":\"Dover\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"legal_state\":{\"current\":{\"value\":\"DE\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"legal_zip\":{\"current\":{\"value\":\"19901\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]}}}"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "\n      select opportunity.id from opportunities opportunity\n      where opportunity.created_by_user_id = $1\n        and opportunity.start_operation_id = $2::uuid\n        and opportunity.intake = $3::jsonb\n        and opportunity.internal_autocomplete is not distinct from $4::jsonb\n        and opportunity.organization_id = $5\n    and exists (\n      select 1 from organization_memberships membership\n      where membership.organization_id = opportunity.organization_id\n        and membership.user_id = $6\n        and membership.status = 'active'\n        and (membership.role = 'admin'\n          or opportunity.owner_user_id = membership.user_id\n          or opportunity.assignee_user_id = membership.user_id)\n    )\n    ",
+      "params": [
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "96a52e78-209b-4863-af6c-af95c04595e0",
+        "{}",
+        "{\"candidateReference\":\"qa970\",\"selectedCandidate\":{\"name\":\"Synthetic 970 LLC\",\"address\":\"1 Example St, Dover, DE 19901\"}}",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1"
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "\n        with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  )\n        select upstream_autocomplete as upstream, internal_autocomplete as internal from eligible\n        where linked_application_id is null and archived_at is null\n          and true\n      ",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  )\n          insert into opportunity_business_enrichments (organization_id, opportunity_id, account, environment, input)\n          select organization_id, id, $5, $6, $7::jsonb from eligible\n          where linked_application_id is null and archived_at is null\n          and true\n          on conflict (opportunity_id) do nothing",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "payline-data",
+        "sandbox",
+        "{\"candidateReference\":\"qa970\",\"name\":\"Synthetic 970 LLC\",\"address\":\"1 Example St, Dover, DE 19901\"}"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  )\n        update opportunity_business_enrichments execution set outcome = 'suppressed', updated_at = clock_timestamp()\n        from eligible where execution.opportunity_id = eligible.id and (eligible.linked_application_id is not null or eligible.archived_at is not null)\n          and execution.started_at is null and execution.outcome <> 'suppressed'",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "\n      with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), claim as materialized (\n        select execution.id, execution.started_at is null as send from opportunity_business_enrichments execution\n        join eligible on eligible.id = execution.opportunity_id\n        where execution.account = $5 and execution.environment = $6\n          and true\n          and ($7 or execution.started_at is not null)\n          and ($8 or (execution.id = $9::uuid\n            and execution.started_at is not null and execution.business_id is not null\n            and (execution.outcome in ('pending', 'uncertain') or exists (select 1 from opportunity_middesk_acquisitions a where a.id = execution.id and a.status <> 'complete'))\n            and eligible.linked_application_id is null and eligible.archived_at is null))\n          and (eligible.research_settled_at is null or execution.published_at is not null)\n          and (execution.published_at is null or ($10 and exists (select 1 from opportunity_middesk_acquisitions a where a.id = execution.id and a.status <> 'complete'))) and (execution.outcome <> 'failed' or $11)\n          and (not exists (select 1 from opportunity_middesk_acquisitions legacy where legacy.id = execution.id and legacy.query_version = 1 and legacy.status <> 'complete')\n            or true)\n          and (execution.next_check_at is null or execution.next_check_at <= clock_timestamp()\n  or (execution.check_id is null and execution.webhook_generation > execution.webhook_handled_generation))\n          and (execution.started_at is not null or (eligible.linked_application_id is null and eligible.archived_at is null))\n        for update of execution\n      ), claimed as (\n      update opportunity_business_enrichments execution set\n        started_at = coalesce(execution.started_at, clock_timestamp()), check_id = $12::uuid,\n        next_check_at = clock_timestamp() + interval '120 seconds', outcome = case when execution.published_at is null then 'uncertain' else execution.outcome end, updated_at = clock_timestamp()\n      from claim where execution.id = claim.id\n      returning execution.id, execution.organization_id as \"organizationId\", execution.account, execution.environment, execution.input,\n  execution.started_at::text as \"startedAt\", execution.business_id as \"businessId\", execution.order_id as \"orderId\",\n  execution.outcome, execution.evidence, execution.checked_at::text as \"checkedAt\", execution.organization_id, execution.opportunity_id, claim.send, execution.check_id as \"checkId\"\n      ), acquisition as (insert into opportunity_middesk_acquisitions\n    (id, organization_id, opportunity_id, enrichment_id, account, environment, query_version)\n    select id, organization_id, opportunity_id, id, account, environment, $13 from claimed where send\n    returning id)\n      select claimed.* from claimed left join acquisition on acquisition.id = claimed.id\n    ",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "payline-data",
+        "sandbox",
+        true,
+        true,
+        null,
+        false,
+        false,
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        2
+      ],
+      "bindings": [
+        {
+          "startedAt": "2026-11-18 16:59:03.363+00",
+          "checkedAt": null
+        }
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  )\n    select business_id as \"businessId\", order_id as \"orderId\", rest_complete as \"restComplete\", progress, query_version as \"queryVersion\", status, diagnostic\n    from opportunity_middesk_acquisitions where id in (select id from owned)",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        true
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ), retained as (\n      insert into opportunity_middesk_responses\n        (id, acquisition_id, check_id, surface, path, method, request, body, http_status, diagnostic, started_at, byte_length)\n      select $11::uuid, id, $12::uuid, $13, $14, $15,\n        $16::jsonb, $17::jsonb, $18, $19, $20::timestamptz, $21\n      from owned on conflict (id) do nothing returning acquisition_id\n    ) update opportunity_middesk_acquisitions set status = 'partial', diagnostic = $22, updated_at = clock_timestamp()\n      where id in (select acquisition_id from retained) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "3e7f4759-93bb-4391-9405-9a4c8f862a87",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "rest",
+        "/v1/businesses",
+        "POST",
+        "{}",
+        "{\"object\":\"business\",\"id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"external_id\":\"tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362\",\"unique_external_id\":\"tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362\",\"people\":[{\"id\":\"fd2c1058-81c8-4a51-8fc1-3c70ec9182dd\",\"name\":\"Alex Sample\",\"first_name\":\"Alex\",\"last_name\":\"Sample\",\"titles\":[{\"title\":\"Registered Agent\"}]}],\"orders\":[{\"object\":\"order\",\"id\":\"301f2244-6d11-402a-a844-316667d19a8b\",\"business_id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"product\":\"business_enrichment\",\"subproducts\":[],\"status\":\"completed\"}]}",
+        200,
+        null,
+        "2026-11-18T16:59:03.365Z",
+        578,
+        null
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "\n    with parent as materialized (\n      select id from opportunities where id = $1::uuid\n        and organization_id = $2::uuid for update\n    )\n    update opportunity_business_enrichments execution set\n      business_id = coalesce(execution.business_id, $3::uuid),\n      order_id = coalesce(execution.order_id, $4::uuid), updated_at = clock_timestamp()\n    from parent where execution.opportunity_id = parent.id and execution.id = $5::uuid\n      and execution.organization_id = $6::uuid\n      and execution.account = $7 and execution.environment = $8\n      and execution.started_at = $9::timestamptz and execution.published_at is null\n      and (execution.business_id is null or $10::uuid is null or execution.business_id = $11::uuid)\n      and (execution.order_id is null or $12::uuid is null or execution.order_id = $13::uuid)\n      and ((execution.business_id is null and $14::uuid is not null)\n        or (execution.order_id is null and $15::uuid is not null))\n  ",
+      "params": [
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        "2026-11-18 16:59:03.363+00",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "\n    with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), locked as materialized (\n      select execution.id, (eligible.linked_application_id is null and eligible.archived_at is null) as publishable\n      from opportunity_business_enrichments execution join eligible on eligible.id = execution.opportunity_id\n      where execution.id = $5::uuid and execution.check_id = $6::uuid\n        and execution.next_check_at > clock_timestamp()\n        and execution.published_at is null\n        and (execution.business_id is null or $7::uuid is null or execution.business_id = $8::uuid)\n        and (execution.order_id is null or $9::uuid is null or execution.order_id = $10::uuid)\n      for update of execution\n    )\n    update opportunity_business_enrichments execution set\n      business_id = coalesce(execution.business_id, $11::uuid),\n      order_id = coalesce(execution.order_id, $12::uuid),\n      provider_status = coalesce($13, execution.provider_status),\n      diagnostic = $14, outcome = case when locked.publishable then $15 else 'suppressed' end,\n      evidence = case when locked.publishable then $16::jsonb else null end,\n      published_at = case when locked.publishable and $17 then clock_timestamp() else null end,\n      checked_at = clock_timestamp(), updated_at = clock_timestamp()\n    from locked where execution.id = locked.id\n      and true\n    returning execution.id\n  ",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        null,
+        "pending",
+        "pending",
+        null,
+        false
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ), retained as (\n      insert into opportunity_middesk_responses\n        (id, acquisition_id, check_id, surface, path, method, request, body, http_status, diagnostic, started_at, byte_length)\n      select $11::uuid, id, $12::uuid, $13, $14, $15,\n        $16::jsonb, $17::jsonb, $18, $19, $20::timestamptz, $21\n      from owned on conflict (id) do nothing returning acquisition_id\n    ) update opportunity_middesk_acquisitions set status = 'partial', diagnostic = $22, updated_at = clock_timestamp()\n      where id in (select acquisition_id from retained) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "c378f88b-a0e0-4a6f-aa27-4549286e3dff",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "rest",
+        "/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "GET",
+        "{}",
+        "{\"object\":\"business\",\"id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"external_id\":\"tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362\",\"unique_external_id\":\"tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362\",\"people\":[{\"id\":\"fd2c1058-81c8-4a51-8fc1-3c70ec9182dd\",\"name\":\"Alex Sample\",\"first_name\":\"Alex\",\"last_name\":\"Sample\",\"titles\":[{\"title\":\"Registered Agent\"}]}],\"orders\":[{\"object\":\"order\",\"id\":\"301f2244-6d11-402a-a844-316667d19a8b\",\"business_id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"product\":\"business_enrichment\",\"subproducts\":[],\"status\":\"completed\"}]}",
+        200,
+        null,
+        "2026-11-18T16:59:03.370Z",
+        578,
+        null
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ), retained as (\n      insert into opportunity_middesk_responses\n        (id, acquisition_id, check_id, surface, path, method, request, body, http_status, diagnostic, started_at, byte_length)\n      select $11::uuid, id, $12::uuid, $13, $14, $15,\n        $16::jsonb, $17::jsonb, $18, $19, $20::timestamptz, $21\n      from owned on conflict (id) do nothing returning acquisition_id\n    ) update opportunity_middesk_acquisitions set status = 'partial', diagnostic = $22, updated_at = clock_timestamp()\n      where id in (select acquisition_id from retained) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "16664fdb-9d51-46f2-90ba-79a0022f2e79",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "rest",
+        "/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508/orders/301f2244-6d11-402a-a844-316667d19a8b",
+        "GET",
+        "{}",
+        "{\"object\":\"order\",\"id\":\"301f2244-6d11-402a-a844-316667d19a8b\",\"business_id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"product\":\"business_enrichment\",\"subproducts\":[],\"status\":\"completed\"}",
+        200,
+        null,
+        "2026-11-18T16:59:03.371Z",
+        185,
+        null
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ), retained as (\n      insert into opportunity_middesk_responses\n        (id, acquisition_id, check_id, surface, path, method, request, body, http_status, diagnostic, started_at, byte_length)\n      select $11::uuid, id, $12::uuid, $13, $14, $15,\n        $16::jsonb, $17::jsonb, $18, $19, $20::timestamptz, $21\n      from owned on conflict (id) do nothing returning acquisition_id\n    ) update opportunity_middesk_acquisitions set status = 'partial', diagnostic = $22, updated_at = clock_timestamp()\n      where id in (select acquisition_id from retained) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "16d7a6c3-0b90-416f-bce4-aac75c043f64",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "rest",
+        "/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "GET",
+        "{}",
+        "{\"object\":\"business\",\"id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"external_id\":\"tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362\",\"unique_external_id\":\"tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362\",\"people\":[{\"id\":\"fd2c1058-81c8-4a51-8fc1-3c70ec9182dd\",\"name\":\"Alex Sample\",\"first_name\":\"Alex\",\"last_name\":\"Sample\",\"titles\":[{\"title\":\"Registered Agent\"}]}],\"orders\":[{\"object\":\"order\",\"id\":\"301f2244-6d11-402a-a844-316667d19a8b\",\"business_id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"product\":\"business_enrichment\",\"subproducts\":[],\"status\":\"completed\"}]}",
+        200,
+        null,
+        "2026-11-18T16:59:03.372Z",
+        578,
+        null
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  )\n    select business_id as \"businessId\", order_id as \"orderId\", rest_complete as \"restComplete\", progress, query_version as \"queryVersion\", status, diagnostic\n    from opportunity_middesk_acquisitions where id in (select id from owned)",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ) update opportunity_middesk_acquisitions set business_id = coalesce(business_id, $11::uuid), order_id = coalesce(order_id, $12::uuid),\n      rest_complete = true, progress = progress || $13::jsonb, diagnostic = null, updated_at = clock_timestamp()\n      where id in (select id from owned) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "{\"restResponses\":{\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508\":\"16d7a6c3-0b90-416f-bce4-aac75c043f64\",\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508/orders/301f2244-6d11-402a-a844-316667d19a8b\":\"16664fdb-9d51-46f2-90ba-79a0022f2e79\"}}"
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "\n    with parent as materialized (\n      select id from opportunities where id = $1::uuid\n        and organization_id = $2::uuid for update\n    )\n    update opportunity_business_enrichments execution set\n      business_id = coalesce(execution.business_id, $3::uuid),\n      order_id = coalesce(execution.order_id, $4::uuid), updated_at = clock_timestamp()\n    from parent where execution.opportunity_id = parent.id and execution.id = $5::uuid\n      and execution.organization_id = $6::uuid\n      and execution.account = $7 and execution.environment = $8\n      and execution.started_at = $9::timestamptz and execution.published_at is null\n      and (execution.business_id is null or $10::uuid is null or execution.business_id = $11::uuid)\n      and (execution.order_id is null or $12::uuid is null or execution.order_id = $13::uuid)\n      and ((execution.business_id is null and $14::uuid is not null)\n        or (execution.order_id is null and $15::uuid is not null))\n  ",
+      "params": [
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        "2026-11-18 16:59:03.363+00",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "\n    with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), locked as materialized (\n      select execution.id, (eligible.linked_application_id is null and eligible.archived_at is null) as publishable\n      from opportunity_business_enrichments execution join eligible on eligible.id = execution.opportunity_id\n      where execution.id = $5::uuid and execution.check_id = $6::uuid\n        and execution.next_check_at > clock_timestamp()\n        and execution.published_at is null\n        and (execution.business_id is null or $7::uuid is null or execution.business_id = $8::uuid)\n        and (execution.order_id is null or $9::uuid is null or execution.order_id = $10::uuid)\n      for update of execution\n    )\n    update opportunity_business_enrichments execution set\n      business_id = coalesce(execution.business_id, $11::uuid),\n      order_id = coalesce(execution.order_id, $12::uuid),\n      provider_status = coalesce($13, execution.provider_status),\n      diagnostic = $14, outcome = case when locked.publishable then $15 else 'suppressed' end,\n      evidence = case when locked.publishable then $16::jsonb else null end,\n      published_at = case when locked.publishable and $17 then clock_timestamp() else null end,\n      checked_at = clock_timestamp(), updated_at = clock_timestamp()\n    from locked where execution.id = locked.id\n      and true\n    returning execution.id\n  ",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "completed",
+        "retrieved",
+        "uncertain",
+        null,
+        false
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  )\n    select business_id as \"businessId\", order_id as \"orderId\", rest_complete as \"restComplete\", progress, query_version as \"queryVersion\", status, diagnostic\n    from opportunity_middesk_acquisitions where id in (select id from owned)",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ), retained as (\n      insert into opportunity_middesk_responses\n        (id, acquisition_id, check_id, surface, path, method, request, body, http_status, diagnostic, started_at, byte_length)\n      select $11::uuid, id, $12::uuid, $13, $14, $15,\n        $16::jsonb, $17::jsonb, $18, $19, $20::timestamptz, $21\n      from owned on conflict (id) do nothing returning acquisition_id\n    ) update opportunity_middesk_acquisitions set status = 'partial', diagnostic = $22, updated_at = clock_timestamp()\n      where id in (select acquisition_id from retained) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "6c66ae33-9542-4f30-9660-d7e471859a97",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "graphql",
+        "/graphql",
+        "POST",
+        "{\"queryVersion\":2,\"query\":\"query SnapshotPage($id: ID!, $after: String) { business(id: $id) { id uniqueExternalId externalId registrations(first: 3, after: $after) { nodes { addresses businessId entityType fileNumber id jurisdiction name officers registeredAgent registrationDate source state status statusDetails subStatus } pageInfo { hasNextPage endCursor hasPreviousPage startCursor } } } }\",\"variables\":{\"id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"after\":null},\"connection\":\"registrations\"}",
+        "{\"data\":{\"business\":{\"id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\",\"externalId\":\"tennickels-enrichment:b562bf68-57ba-40ca-a988-a6f27bd07362\",\"registrations\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}}}}",
+        200,
+        null,
+        "2026-11-18T16:59:03.376Z",
+        220,
+        null
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ) update opportunity_middesk_acquisitions set progress = $11::jsonb, updated_at = clock_timestamp()\n      where id in (select id from owned) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "{\"restResponses\":{\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508\":\"16d7a6c3-0b90-416f-bce4-aac75c043f64\",\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508/orders/301f2244-6d11-402a-a844-316667d19a8b\":\"16664fdb-9d51-46f2-90ba-79a0022f2e79\"},\"connections\":{\"registrations\":{\"after\":null,\"complete\":true,\"responseIds\":[\"6c66ae33-9542-4f30-9660-d7e471859a97\"]}}}"
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ), retained as (\n      insert into opportunity_middesk_responses\n        (id, acquisition_id, check_id, surface, path, method, request, body, http_status, diagnostic, started_at, byte_length)\n      select $11::uuid, id, $12::uuid, $13, $14, $15,\n        $16::jsonb, $17::jsonb, $18, $19, $20::timestamptz, $21\n      from owned on conflict (id) do nothing returning acquisition_id\n    ) update opportunity_middesk_acquisitions set status = 'partial', diagnostic = $22, updated_at = clock_timestamp()\n      where id in (select acquisition_id from retained) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false,
+        "4b0b9890-c46f-4b81-8d76-268b87885a75",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "graphql",
+        "/graphql",
+        "POST",
+        "{\"queryVersion\":2,\"query\":\"query SnapshotBusiness($id: ID!) { business(id: $id) { \\nadverseMediaScreening { createdAt exclusionSettings id results { createdAt id items { createdAt flags sourceName title updatedAt url } matchScore riskScores status updatedAt } updatedAt }\\nbankruptcies { businessId caseNumber caseUpdates chapter closedDate court debtors disposition filingDate id status }\\ncreatedAt\\nexternalId\\nformation { createdAt date entityType sources { id metadata type } state updatedAt }\\nglobalRegistrations { addresses businessId countryCode entityType fileNumber id jurisdiction jurisdictionDetails name officers registrationDate status statusDetails subStatus submitted }\\nid\\nindustryClassification { categories { category classificationSystem highRisk mccCodes naicsCodes name prohibitedLabels score sector sicCodes } completedAt createdAt id status website { parked status url } }\\nliens { alternativeDesignation businessId collateral collateralType confirmationNumber continuationCutoffDate continuationEligibilityDate debtors fileNumber filedByAccount filingDate id lapseDate liabilityCents lienContinuations lienTermination loanPrincipalAmountCents negativePledge ownerId ownerType packetNumber securedParties source state status statusCategory type updatedDate }\\nlitigations { caseName caseNumber caseStatus caseType filingDate id judgments { amountCents docketEntryDate id text } jurisdiction jurisdictionState parties { createdAt id litigationId name role updatedAt } partyType }\\nmonitor { createdAt eventTypes { enabledAt status type } id }\\nname\\npolicyResults { businessId createdAt details executed id matched name ownerId ownerType policyActionResults { details executed id policyAction { actionType id options policyVersionId } } result typeOf }\\npoliticallyExposedPersonScreening { createdAt id results { aliases birthName birthPlace citizenshipCountry dob employers hitType id memberships name professionalHistory score sourceUrls stakeholders } settings { matchScore people } updatedAt }\\nprofiles { error externalId id matched metadata rating ratingCount status type updatedAt url }\\nrisk { latestAssessmentId level reason score status }\\nriskyKeywordsRules { category description keywords severity }\\nstatus\\nsubscription { createdAt eventTypes { enabledAt status type } id }\\ntags\\ntin { businessId error issued mismatch name tin tinType unknown updatedAt verified verifiedBy }\\nuniqueExternalId\\nupdatedAt\\nwatchlist { agencies { abbr name org } hitCount id lists { abbr agency agencyAbbr organization results { addresses { fullAddress } agencyInformationUrl agencyListUrl categories entityAliases entityName id listCountry listRegion listUrl listedAt score status url } title } people { businessId createdAt criminalRecords { cases { arrestDate arrestingAgency caseNumber caseType charges { category chargeType city county description dispositions legalCode offenseDate sentences state subcategory subsubcategory } courtCounty courtName fileDate status title } category id person state } firstName id kyc { decision provider providerExternalId result } kycStepUp { createdAt decision error id kycDocVId personId referenceId response updatedAt } lastName liens { alternativeDesignation businessId collateral collateralType confirmationNumber continuationCutoffDate continuationEligibilityDate debtors fileNumber filedByAccount filingDate id lapseDate liabilityCents lienContinuations lienTermination loanPrincipalAmountCents negativePledge ownerId ownerType packetNumber securedParties source state status statusCategory type updatedDate } litigations { caseName caseNumber caseStatus caseType filingDate id judgments { amountCents docketEntryDate id text } jurisdiction jurisdictionState parties { createdAt id litigationId name role updatedAt } partyType } middleName name nameSuffix peopleBankruptcies { caseLink caseNumber caseUpdates chapter closedDate court debtors disposition filingDate id personId status } sources { id metadata type } submitted titles { title } updatedAt } }\\n } }\",\"variables\":{\"id\":\"0ce9b55a-f07d-449e-baf0-05c0c5291508\"},\"connection\":null}",
+        "{\"errors\":[{\"message\":\"Field 'businessId' doesn't exist on type 'PolicyResultConnection'\",\"extensions\":{\"code\":\"undefinedField\",\"typeName\":\"PolicyResultConnection\",\"fieldName\":\"businessId\"}}]}",
+        200,
+        null,
+        "2026-11-18T16:59:03.378Z",
+        192,
+        null
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  ) update opportunity_middesk_acquisitions set status = 'partial', diagnostic = 'graphql_errors', updated_at = clock_timestamp()\n      where id in (select id from owned) returning id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        false
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  )\n    select business_id as \"businessId\", order_id as \"orderId\", rest_complete as \"restComplete\", progress, query_version as \"queryVersion\", status, diagnostic\n    from opportunity_middesk_acquisitions where id in (select id from owned)",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        true
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), owned as materialized (\n    select acquisition.id from opportunity_middesk_acquisitions acquisition\n    join opportunity_business_enrichments execution on execution.id = acquisition.id\n    join eligible on eligible.id = execution.opportunity_id and eligible.organization_id = execution.organization_id\n    where acquisition.id = $5::uuid and execution.check_id = $6::uuid\n      and execution.next_check_at > clock_timestamp()\n      and acquisition.organization_id = $7::uuid and acquisition.opportunity_id = eligible.id\n      and acquisition.account = $8 and acquisition.environment = $9\n      and execution.account = acquisition.account and execution.environment = acquisition.environment\n      and (acquisition.query_version <> 1 or acquisition.status = 'complete' or true)\n      and ($10 or acquisition.status <> 'complete') and eligible.linked_application_id is null and eligible.archived_at is null\n      and true\n    for update of execution, acquisition\n  )\n      select response.id, response.surface, response.path, response.request, response.body::text as body,\n  response.http_status as \"httpStatus\", response.diagnostic, response.received_at::text as \"receivedAt\" from opportunity_middesk_responses response\n      where response.acquisition_id in (select id from owned)\n        and (response.surface = 'graphql' or response.id in ($11::uuid, $12::uuid))\n      order by response.received_at, response.id limit 2001",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        true,
+        "16d7a6c3-0b90-416f-bce4-aac75c043f64",
+        "16664fdb-9d51-46f2-90ba-79a0022f2e79"
+      ],
+      "bindings": [
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "sql": "\n    with parent as materialized (\n      select id from opportunities where id = $1::uuid\n        and organization_id = $2::uuid for update\n    )\n    update opportunity_business_enrichments execution set\n      business_id = coalesce(execution.business_id, $3::uuid),\n      order_id = coalesce(execution.order_id, $4::uuid), updated_at = clock_timestamp()\n    from parent where execution.opportunity_id = parent.id and execution.id = $5::uuid\n      and execution.organization_id = $6::uuid\n      and execution.account = $7 and execution.environment = $8\n      and execution.started_at = $9::timestamptz and execution.published_at is null\n      and (execution.business_id is null or $10::uuid is null or execution.business_id = $11::uuid)\n      and (execution.order_id is null or $12::uuid is null or execution.order_id = $13::uuid)\n      and ((execution.business_id is null and $14::uuid is not null)\n        or (execution.order_id is null and $15::uuid is not null))\n  ",
+      "params": [
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "payline-data",
+        "sandbox",
+        "2026-11-18 16:59:03.363+00",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b"
+      ],
+      "bindings": []
+    },
+    {
+      "sql": "\n    with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  ), locked as materialized (\n      select execution.id, (eligible.linked_application_id is null and eligible.archived_at is null) as publishable\n      from opportunity_business_enrichments execution join eligible on eligible.id = execution.opportunity_id\n      where execution.id = $5::uuid and execution.check_id = $6::uuid\n        and execution.next_check_at > clock_timestamp()\n        and execution.published_at is null\n        and (execution.business_id is null or $7::uuid is null or execution.business_id = $8::uuid)\n        and (execution.order_id is null or $9::uuid is null or execution.order_id = $10::uuid)\n      for update of execution\n    )\n    update opportunity_business_enrichments execution set\n      business_id = coalesce(execution.business_id, $11::uuid),\n      order_id = coalesce(execution.order_id, $12::uuid),\n      provider_status = coalesce($13, execution.provider_status),\n      diagnostic = $14, outcome = case when locked.publishable then $15 else 'suppressed' end,\n      evidence = case when locked.publishable then $16::jsonb else null end,\n      published_at = case when locked.publishable and $17 then clock_timestamp() else null end,\n      checked_at = clock_timestamp(), updated_at = clock_timestamp()\n    from locked where execution.id = locked.id\n      and true\n    returning execution.id\n  ",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "0ce9b55a-f07d-449e-baf0-05c0c5291508",
+        "301f2244-6d11-402a-a844-316667d19a8b",
+        "completed",
+        "retrieved",
+        "partial",
+        "{\"version\":2,\"observations\":[{\"kind\":\"person\",\"attributes\":{\"name\":\"Alex Sample\",\"first_name\":\"Alex\",\"last_name\":\"Sample\",\"titles\":[\"Registered Agent\"],\"emails\":[],\"phones\":[]},\"sources\":[],\"providerId\":\"fd2c1058-81c8-4a51-8fc1-3c70ec9182dd\",\"provenance\":{\"surface\":\"rest\",\"responseId\":\"16d7a6c3-0b90-416f-bce4-aac75c043f64\"}}],\"limitations\":[\"Middesk acquisition is incomplete\",\"Some Middesk retrievals failed or were interrupted\"],\"canonical\":{\"version\":1,\"acquisitionId\":\"b562bf68-57ba-40ca-a988-a6f27bd07362\",\"responseIds\":[\"16664fdb-9d51-46f2-90ba-79a0022f2e79\",\"16d7a6c3-0b90-416f-bce4-aac75c043f64\",\"6c66ae33-9542-4f30-9660-d7e471859a97\",\"4b0b9890-c46f-4b81-8d76-268b87885a75\"],\"status\":\"partial\",\"diagnostic\":\"graphql_errors\",\"queryVersion\":2,\"progress\":{\"connections\":{\"registrations\":{\"after\":null,\"complete\":true,\"responseIds\":[\"6c66ae33-9542-4f30-9660-d7e471859a97\"]}},\"restResponses\":{\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508\":\"16d7a6c3-0b90-416f-bce4-aac75c043f64\",\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508/orders/301f2244-6d11-402a-a844-316667d19a8b\":\"16664fdb-9d51-46f2-90ba-79a0022f2e79\"}}}}",
+        true
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  )\n    select eligible.intake, eligible.source, creator.name as \"creatorName\", creator.email as \"creatorEmail\",\n      eligible.working_state as \"workingState\", eligible.working_revision as \"workingRevision\",\n      eligible.research_settled_at is not null as settled,\n      be.id as \"executionId\", be.evidence, be.published_at::text as \"publishedAt\", be.outcome,\n      be.input->>'address' as \"selectedBusinessAddress\"\n    from eligible left join users creator on creator.id = eligible.created_by_user_id\n    join opportunity_business_enrichments be on be.opportunity_id = eligible.id and be.organization_id = eligible.organization_id\n    where eligible.linked_application_id is null and eligible.archived_at is null and true\n      and be.account = $5 and be.environment = $6\n      and (be.outcome = 'failed' or (be.published_at is not null and be.outcome in ('completed','partial','no_result')))",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "payline-data",
+        "sandbox"
+      ],
+      "bindings": [
+        {
+          "publishedAt": "2026-11-18 16:59:03.383+00"
+        }
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  )\n      select response.id, response.surface, response.path, response.request, response.body::text as body,\n  response.http_status as \"httpStatus\", response.diagnostic, response.received_at::text as \"receivedAt\", acquisition.business_id as \"businessId\"\n      from eligible\n      join opportunity_middesk_acquisitions acquisition on acquisition.opportunity_id = eligible.id\n        and acquisition.organization_id = eligible.organization_id\n      join opportunity_middesk_responses response on response.acquisition_id = acquisition.id\n      where acquisition.id = $5::uuid and acquisition.enrichment_id = $6::uuid\n        and acquisition.account = $7 and acquisition.environment = $8\n        and acquisition.rest_complete and acquisition.business_id is not null\n        and eligible.linked_application_id is null and eligible.archived_at is null and true\n        and response.id in ($9::uuid, $10::uuid, $11::uuid, $12::uuid)\n      order by response.received_at, response.id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "payline-data",
+        "sandbox",
+        "16664fdb-9d51-46f2-90ba-79a0022f2e79",
+        "16d7a6c3-0b90-416f-bce4-aac75c043f64",
+        "6c66ae33-9542-4f30-9660-d7e471859a97",
+        "4b0b9890-c46f-4b81-8d76-268b87885a75"
+      ],
+      "bindings": [
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  )\n    update opportunities o set working_state = $5::jsonb,\n      working_revision = o.working_revision + $6,\n      research_settled_at = clock_timestamp(), updated_at = greatest(o.updated_at, clock_timestamp())\n    from eligible join opportunity_business_enrichments be on be.opportunity_id = eligible.id and be.organization_id = eligible.organization_id\n    where o.id = eligible.id and eligible.working_revision = $7\n      and eligible.research_settled_at is null and eligible.linked_application_id is null and eligible.archived_at is null\n      and be.id = $8::uuid and be.account = $9 and be.environment = $10\n      and be.outcome = $11 and be.published_at is not distinct from $12::timestamptz\n      and be.evidence is not distinct from $13::jsonb\n      and true\n    returning o.id",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "{\"ownerDefaultsVersion\":2,\"fields\":{\"legal_zip\":{\"current\":{\"value\":\"19901\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"legal_city\":{\"current\":{\"value\":\"Dover\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"legal_state\":{\"current\":{\"value\":\"DE\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"legal_address\":{\"current\":{\"value\":\"1 Example St\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]},\"business_legal_name\":{\"current\":{\"value\":\"Synthetic 970 LLC\",\"origin\":{\"class\":\"provider\",\"source\":\"Middesk\"},\"evidence\":[\"Middesk Autocomplete\"]},\"decision\":null,\"alternatives\":[],\"history\":[]}}}",
+        0,
+        0,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "payline-data",
+        "sandbox",
+        "partial",
+        "2026-11-18 16:59:03.383+00",
+        "{\"version\":2,\"canonical\":{\"status\":\"partial\",\"version\":1,\"progress\":{\"connections\":{\"registrations\":{\"after\":null,\"complete\":true,\"responseIds\":[\"6c66ae33-9542-4f30-9660-d7e471859a97\"]}},\"restResponses\":{\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508\":\"16d7a6c3-0b90-416f-bce4-aac75c043f64\",\"/v1/businesses/0ce9b55a-f07d-449e-baf0-05c0c5291508/orders/301f2244-6d11-402a-a844-316667d19a8b\":\"16664fdb-9d51-46f2-90ba-79a0022f2e79\"}},\"diagnostic\":\"graphql_errors\",\"responseIds\":[\"16664fdb-9d51-46f2-90ba-79a0022f2e79\",\"16d7a6c3-0b90-416f-bce4-aac75c043f64\",\"6c66ae33-9542-4f30-9660-d7e471859a97\",\"4b0b9890-c46f-4b81-8d76-268b87885a75\"],\"queryVersion\":2,\"acquisitionId\":\"b562bf68-57ba-40ca-a988-a6f27bd07362\"},\"limitations\":[\"Middesk acquisition is incomplete\",\"Some Middesk retrievals failed or were interrupted\"],\"observations\":[{\"kind\":\"person\",\"sources\":[],\"attributes\":{\"name\":\"Alex Sample\",\"emails\":[],\"phones\":[],\"titles\":[\"Registered Agent\"],\"last_name\":\"Sample\",\"first_name\":\"Alex\"},\"provenance\":{\"surface\":\"rest\",\"responseId\":\"16d7a6c3-0b90-416f-bce4-aac75c043f64\"},\"providerId\":\"fd2c1058-81c8-4a51-8fc1-3c70ec9182dd\"}]}"
+      ],
+      "bindings": [
+        {}
+      ]
+    },
+    {
+      "sql": "with grant_row as materialized (\n    select organization_id, user_id, role from organization_memberships\n    where organization_id = $1::uuid and user_id = $2::uuid\n      and status = 'active' for share\n  ), eligible as materialized (\n    select opportunity.* from opportunities opportunity cross join grant_row gr\n    where opportunity.id = $3::uuid and opportunity.organization_id = gr.organization_id and (gr.role = 'admin' or opportunity.owner_user_id = gr.user_id or opportunity.assignee_user_id = gr.user_id)\n        and ($4 or gr.role = 'admin')\n    for update of opportunity\n  )\n    update opportunity_business_enrichments execution set check_id = null\n    from eligible where execution.opportunity_id = eligible.id and execution.organization_id = eligible.organization_id\n      and execution.id = $5::uuid and execution.check_id = $6::uuid\n    returning (execution.webhook_generation > execution.webhook_handled_generation) as pending",
+      "params": [
+        "c132a8cf-163e-4f8d-b659-eae19899e900",
+        "0047366a-51d1-4ac9-a988-79fa5c964ba1",
+        "16e0d00a-421d-405e-b678-8ab34dad5f1f",
+        true,
+        "b562bf68-57ba-40ca-a988-a6f27bd07362",
+        "b6f395e6-0e0b-433b-876a-29f97e6fbffc"
+      ],
+      "bindings": [
+        {}
+      ]
+    }
+  ]
+}

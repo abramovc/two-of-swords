@@ -1,0 +1,2 @@
+ALTER TABLE "merchants" ADD COLUMN "primary_partner_id" uuid;--> statement-breakpoint
+ALTER TABLE "merchants" ADD CONSTRAINT "merchants_primary_partner_scope_fk" FOREIGN KEY ("primary_partner_id","organization_id") REFERENCES "public"."earnings_payees"("id","organization_id") ON DELETE restrict ON UPDATE no action;

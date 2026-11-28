@@ -1,0 +1,124 @@
+/* Geometry from pinned 9603d92 Opportunity workspace and Level 2. */
+.root {
+  container-type: inline-size;
+}
+.identityRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 16px 24px;
+  overflow-wrap: anywhere;
+}
+.identityRow > .primary {
+  min-width: 0;
+  max-width: 100%;
+  justify-self: start;
+}
+.identityRow > .primary > span {
+  max-width: 100%;
+}
+.identityRow > :only-child {
+  grid-column: 1 / -1;
+}
+.row,
+.owner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.row {
+  border-bottom: 1px solid #f1f5f8;
+  padding: 12px 0;
+}
+.header,
+.sourceEmpty {
+  display: none;
+}
+.primary > button,
+.primary > a,
+.primary > span > a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  background: #0f766e;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+}
+.primary button:disabled {
+  opacity: 0.5;
+}
+.pulse {
+  animation: enrich-pulse 2s ease-in-out infinite;
+}
+@keyframes enrich-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+@container (min-width: 42rem) {
+  .identityRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .identityRow > .primary {
+    /* Keep historical reference/status from consuming the identity column. */
+    max-width: 20rem;
+    justify-self: end;
+  }
+  .identityRow > .primary > span {
+    justify-content: flex-end;
+  }
+  .row,
+  .owner,
+  .header {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr) 180px;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .row {
+    padding: 9px 0;
+  }
+  .editing {
+    padding: 7px 0;
+  }
+  .sourceEmpty {
+    display: block;
+  }
+}
+
+/* 856: scoped to Details; Overview and its shared styles stay unchanged. */
+.level2 .row {
+  gap: 4px;
+  padding: 14px 0;
+}
+.level2 .owner {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.level2 .sourceEmpty {
+  display: block;
+}
+@container (min-width: 42rem) {
+  .level2 .row {
+    grid-template-columns: 200px minmax(0, 1fr) 180px;
+    gap: 24px;
+  }
+  .level2 .editing {
+    padding: 10px 0;
+  }
+  .level2 .source {
+    text-align: right;
+  }
+}

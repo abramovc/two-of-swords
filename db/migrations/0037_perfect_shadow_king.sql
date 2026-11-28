@@ -1,0 +1,2 @@
+ALTER TABLE "application_completed_copy_credentials" DROP CONSTRAINT "application_completed_copy_credentials_expiry_check";--> statement-breakpoint
+ALTER TABLE "application_completed_copy_credentials" ADD CONSTRAINT "application_completed_copy_credentials_expiry_check" CHECK ("application_completed_copy_credentials"."expires_at" = "application_completed_copy_credentials"."created_at" + interval '30 days');

@@ -1,0 +1,22 @@
+{
+  "name": "10N-990 invalid routing-state envelope (Preview proof)",
+  "description": "Proposal only. Reject impossible URI/array envelopes before Next strips routing headers. No rate counter or persistent client block.",
+  "conditionGroup": [
+    {
+      "conditions": [
+        { "type": "environment", "op": "eq", "value": "preview" },
+        { "type": "header", "key": "rsc", "op": "eq", "value": "1" },
+        { "type": "header", "key": "next-router-state-tree", "op": "ex" },
+        { "type": "header", "key": "next-router-state-tree", "op": "re", "neg": true, "value": "^(?:[\\t\\r\\n ]|%20|%09|%0a|%0d)*(?:\\[|%5b)" }
+      ]
+    },
+    {
+      "conditions": [
+        { "type": "environment", "op": "eq", "value": "preview" },
+        { "type": "header", "key": "rsc", "op": "eq", "value": "1" },
+        { "type": "header", "key": "next-router-state-tree", "op": "re", "value": "%(?:$|[^0-9a-f]|[0-9a-f](?:$|[^0-9a-f]))" }
+      ]
+    }
+  ],
+  "action": { "mitigate": { "action": "deny" } }
+}

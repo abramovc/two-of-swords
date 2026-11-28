@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 221 37.8% 14.5%;
+    --card: 0 0% 100%;
+    --card-foreground: 221 37.8% 14.5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 37.8% 14.5%;
+    --primary: 175 77.4% 26.1%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 25% 96.9%;
+    --secondary-foreground: 215 27.5% 15.7%;
+    --muted: 210 25% 96.9%;
+    --muted-foreground: 211 14.9% 38.2%;
+    --accent: 210 25% 95.3%;
+    --accent-foreground: 221 37.8% 14.5%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 213 26.8% 92%;
+    --input: 217 22% 88.4%;
+    --ring: 175 77.4% 26.1%;
+    --radius: 0.5rem;
+    --tn-primary-from: #087F7A;
+    --tn-primary-to: #0ABAB5;
+    --tn-primary-hover-from: #065E5A;
+    --tn-primary-hover-to: #087F7A;
+    --tn-primary-solid: #0F766E;
+    --tn-primary-solid-hover: #0B5E59;
+    --tn-button-secondary-background: #ffffff;
+    --tn-button-secondary-foreground: #172033;
+    --tn-button-secondary-border: #E5EAF0;
+    --tn-button-secondary-hover-background: #F7FFFE;
+    --tn-button-secondary-hover-border: #DCE3EA;
+    --tn-button-tertiary-foreground: #536170;
+    --tn-button-tertiary-hover-background: #F5F7F9;
+    --sidebar-bg: #ffffff;
+    --sidebar-foreground: #3B4A5C;
+    --sidebar-primary: #0F766E;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #EAF6F4;
+    --sidebar-accent-foreground: #0F766E;
+    --sidebar-border: #E7ECF2;
+    --sidebar-ring: #0F766E;
+    --sidebar-muted: #7A8696;
+    --topnav-bg: #ffffff;
+    --topnav-border: #E7ECF2;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+@layer components {
+  .payline-page-title {
+    color: #172033;
+    font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-wrap: pretty;
+  }
+
+  .payline-page-subtitle {
+    color: #536170;
+    font-size: 13px;
+    line-height: 1.625;
+    margin-top: 0.25rem;
+  }
+}

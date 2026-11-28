@@ -1,0 +1,7 @@
+.queue { container-type: inline-size; }
+.table { display: none; overflow-x: auto; }
+.cards { display: block; }
+@container (min-width: 48rem) {
+  .table { display: block; }
+  .cards { display: none; }
+}

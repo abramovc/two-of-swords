@@ -1,0 +1,1 @@
+ALTER TABLE "organization_memberships" ADD COLUMN "bonus_eligible" boolean DEFAULT false NOT NULL;

@@ -1,0 +1,92 @@
+Category,Label,Type,Required,Value,On PDF
+banking,Name of your bank,textfield,Yes,Chase,Yes
+banking,Account Type,radios,Yes,Checking,No
+banking,Routing Number,textfield,Yes,21000021,Yes
+banking,Account Number,textfield,Yes,100200300,Yes
+banking,Name of your bank,textfield,Yes,Chase,No
+banking,Account Type,radios,Yes,Checking,No
+banking,Routing Number,textfield,Yes,21000021,No
+banking,Account Number,textfield,Yes,100200300,No
+business,Legal Name,textfield,Yes,Legal Name,Yes
+business,DBA Name,textfield,Yes,DBA Name,Yes
+business,Name as it appears on Income Tax Return,textfield,Yes,Name on Tax Return,Yes
+business,Tax ID,textfield,Yes,98-7987987,Yes
+business,Date Business Started,date,Yes,05/01/2026,Yes
+business,Select Your Industry,select,Yes,Veterinary Services,Yes
+business,Business Address,address,Yes,800 W Camelot Rd,Yes
+business,City,textfield,Yes,Camelot,Yes
+business,State,select,Yes,California,Yes
+business,Zip,textfield,Yes,90210,Yes
+business,Legal Address,address,Yes,800 W Camelot Rd,Yes
+business,City,textfield,Yes,Camelot,Yes
+business,State,select,Yes,California,Yes
+business,Zip,textfield,Yes,90210,Yes
+business,Location Phone #,phone,Yes,18004006000,Yes
+business,Fax Number,phone,No,18004006000,Yes
+business,Business email address,textfield,Yes,business@example.test,Yes
+business,Business website,textfield,Yes,website.com,Yes
+business,Contact email address,textfield,Yes,contact@example.test,Yes
+business,Customer Service Phone Number,phone,Yes,18004006000,Yes
+business,Customer Service email Address,textfield,Yes,customerservice@example.test,Yes
+business,Company Structure,radios,Yes,Limited Liability Company,Yes
+business,Sol Prop State Filed,select,Yes,California,Yes
+business,Corporation State Filed,select,Yes,California,Yes
+business,Medical or Legal State Filed,select,Yes,California,Yes
+business,5013c State Filed,select,Yes,California,Yes
+business,Assocation/Estate State Filed,select,Yes,California,Yes
+business,Limited Liabiltiy State Filed,select,Yes,California,Yes
+business,Partnership State Filed,select,Yes,California,Yes
+business,Location Filed,textfield,Yes,Location filed,Yes
+business,Send Retrieval Requests to:,radios,Yes,Business Location,Yes
+business,Send Merchant Monthly Statement to:,radios,Yes,Business Location,Yes
+business,Statement Delivery Method:,radios,Yes,Online via AccessOne,Yes
+business,"Explanation of Type of Merchandise, Products or Services Sold",textfield,Yes,"Explanation of products, services sold",Yes
+business,Advertising Methods (Check All That Apply),checkboxes,Yes,"Catalog, Internet, Brochure, Phone, Direct Mail, Newspapers/Journals, TV/Radio",Yes
+business,Zone,radios,Yes,Business District,Yes
+business,Location,radios,Yes,Office,Yes
+business,How many employees?,textfield,Yes,5,Yes
+business,How many registers/terminals?,textfield,Yes,5,Yes
+business,Is proper license visible?,radios,Yes,Yes,Yes
+business,Explain:,textfield,Yes,explain,Yes
+business,Where is the merchant name displayed at the site?,radios,Yes,Window,Yes
+business,Merchant Occupies:,radios,Yes,Ground Floor,Yes
+business,# of Floors/Levels:,radios,Yes,1,Yes
+business,Remaining Floor(s) Occupied by:,radios,Yes,Commercial,Yes
+business,Approximate Square Footage,radios,Yes,251-500,Yes
+personal,First Name,textfield,Yes,John,Yes
+personal,Last Name,textfield,Yes,Smith,Yes
+personal,Email,email,Yes,john@example.test,No
+personal,Phone Number,twilio,Yes,16027009000,Yes
+personal,Home Address,address,No,1414 W Yellow Brick Rd,Yes
+personal,City,textfield,Yes,San Bernadino,Yes
+personal,State,select,Yes,California,Yes
+personal,Zip Code,textfield,Yes,90210,Yes
+personal,Title,textfield,Yes,Owner,Yes
+personal,Ownership Pct,number,Yes,75,Yes
+personal,Date of Birth,date,Yes,05/05/2026,Yes
+personal,SSN,textfield,Yes,123-12-3123,Yes
+personal,Do you have additional owners with 25% or more ownership?,radios,Yes,No,No
+processing,Sale Transaction Method (total must equal 100%),addsToTotal,Yes,"25, 25, 25, 25",No
+processing,Gross YEARLY Sales Volume,number,Yes,120000,Yes
+processing,Average YEARLY Mastercard/Visa Volume,number,Yes,30000,Yes
+processing,Average YEARLY Discover Network - PayPal Volume,number,Yes,30000,Yes
+processing,Average YEARLY American Express OptBlue Volume,number,Yes,30000,Yes
+processing,Avg. Mastercard/Visa/Discover Network - PayPal Ticket,number,Yes,30000,Yes
+processing,Avg. American Express OptBlue Ticket,number,Yes,500,Yes
+processing,Highest Ticket Amount,number,Yes,2500,Yes
+processing,Previous Processor,textfield,Yes,Global,Yes
+processing,What is the reason for leaving processor?,radios,Yes,Rate,Yes
+processing,Other,textfield,Yes,other,Yes
+processing,Does your business offer products and/or services to customers through a mobile application?,radios,Yes,No,Yes
+processing,Name of Mobile Application,textfield,Yes,Name on mobile,Yes
+processing,Are you a seasonal business?,radios,Yes,No,Yes
+processing,How are Mastercard/Visa/Discover Network-PayPal/American Express OptBlue sales deposited?,radios,Yes,Date of Order,Yes
+processing,Other:,textfield,Yes,other,Yes
+processing,Does any of your cardholder billing involve automatic renewals or recurring transactions?,radios,Yes,No,Yes
+processing,What is the time frame from transaction to delivery?,addsToTotal,Yes,"25, 25, 25, 25",No
+processing,Are customers required to leave a deposit?,radios,Yes,No,Yes
+processing,Return Policy,radios,Yes,Full Refund,Yes
+processing,Do you have a refund policy for Mastercard/Visa/Discover Network-PayPal/American Express OptBlue Sales?,radios,Yes,Yes,Yes
+processing,Percentage Deposit Required,number,Yes,50,Yes
+processing,What type of refund policy?,radios,Yes,Exchange,Yes
+processing,"If Mastercard/Visa/Discover Network-PayPal/American Express OptBlue Credit, within how many days do you submit credit transactions?",radios,Yes,0-3,Yes

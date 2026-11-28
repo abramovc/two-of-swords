@@ -1,0 +1,155 @@
+{
+  "scope": "Exact retained reference identities; two operator-supplied PDFs are excluded from distributable candidates/history but remain in the private audit installation. Hashes establish identity, not permission.",
+  "files": [
+    {
+      "path": "assets/fonts/allura/.gitattributes",
+      "sha256": "7c01befc3763dfc1ff75d9c63a8475b1012c91e5f42752d702bb33d04aa7f0f4",
+      "bytes": 108,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/allura/Allura-Regular.ttf",
+      "sha256": "9c142b2e515832c0dfc4ff8b8ea18f40314943bf937b72e2b23c4661bac14cc6",
+      "bytes": 246632,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/allura/OFL.txt",
+      "sha256": "c8cb4c94a558b6cb82ac5dc981a73a0b8aee35a5c52c8a7832fc0280c289ad49",
+      "bytes": 4478,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/allura/SHA256SUMS",
+      "sha256": "ba821c81b6a1bb3a0e404450ddd73e4089fc00f8d299b5d75f701821183a3ebb",
+      "bytes": 159,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/allura/manifest.json",
+      "sha256": "b5bebbe86845bacc1d7addbec8fd332ac7e18df1a4dfa6bf4d60597d25c0612e",
+      "bytes": 337,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/noto-sans/NotoSans-Regular.ttf",
+      "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+      "bytes": 569208,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/noto-sans/OFL.txt",
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
+      "bytes": 4377,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/noto-sans/SHA256SUMS",
+      "sha256": "f49c9422787879e2a4aa9e1cb1b553a5861ab172e6d7dbd562bc704844157374",
+      "bytes": 161,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/fonts/noto-sans/manifest.json",
+      "sha256": "b619db5a5980bf6001f8281fdc14f536b9a7329f60fa35b838e927a9b1c2771c",
+      "bytes": 341,
+      "distribution": "included"
+    },
+    {
+      "path": "assets/legal-resources/fiserv/fiserv-program-guide-gencp-kb-2907-pg-07.01.26.pdf",
+      "sha256": "57f0d95c1fc0520d4f2fbae1cfcb2d1741553936f3d3a03f3cb5233405ec0ce3",
+      "bytes": 787531,
+      "distribution": "operator_supplied_excluded"
+    },
+    {
+      "path": "assets/pdf-templates/fiserv/fiserv-citizens-mpa-v2905-2026.pdf",
+      "sha256": "aed1e0979e24d3857e3cb400aec956b68468bf7c4f5c574036d7f87932fc8884",
+      "bytes": 324520,
+      "distribution": "operator_supplied_excluded"
+    },
+    {
+      "path": "data/package-policy/source-csv/README.md",
+      "sha256": "ae6a46346a3a50a2b68b89e5384b03b3f2f8a599af656410c82de82a0c64163b",
+      "bytes": 861,
+      "distribution": "included"
+    },
+    {
+      "path": "data/package-policy/source-csv/cardconnect.csv",
+      "sha256": "e3141d7575def2af599f7dbbd7abf41a48d4b430ac3f464c821ee5d3f03bee7d",
+      "bytes": 2372,
+      "distribution": "included"
+    },
+    {
+      "path": "data/package-policy/source-csv/fiserv-v2-fields.csv",
+      "sha256": "05f8337164986a2e1dc72b06a9cfdf2bc5a030bfb441c003a6d89e5573e5fa7b",
+      "bytes": 11079,
+      "distribution": "included"
+    },
+    {
+      "path": "data/package-policy/source-csv/fiserv-v2-pricing.csv",
+      "sha256": "f9e3e50481e80c2685bc2970483dec27b56f42d469e509f008e23fa7e0f94833",
+      "bytes": 7337,
+      "distribution": "included"
+    },
+    {
+      "path": "data/package-policy/source-csv/fiserv.csv",
+      "sha256": "87296bea9f965c1c6e7cb07b2527ab3ca3a5131ed2eaf80e173f9b0a887cb9b9",
+      "bytes": 5790,
+      "distribution": "included"
+    },
+    {
+      "path": "data/package-policy/source-csv/standard-pre-application.csv",
+      "sha256": "a5bc0d7d8270f0fc9444b53c5ae072ee198d9c9e95f163ecdbf1c9955ec79a96",
+      "bytes": 2049,
+      "distribution": "included"
+    },
+    {
+      "path": "data/reference/mcc-codes.csv",
+      "sha256": "1870af6f01a7b5fa4f89d597f70b3f2481e063e9470549e3a16405f748cb1f9d",
+      "bytes": 94434,
+      "distribution": "included"
+    },
+    {
+      "path": "docs/developer/fonts/OFL-Fraunces.txt",
+      "sha256": "6732d6cc72c5d09292ff754dc1f39d9ea14918f74e87a17afa3f00a5120c3d48",
+      "bytes": 4390,
+      "distribution": "included"
+    },
+    {
+      "path": "docs/developer/fonts/fraunces-latin.woff2",
+      "sha256": "ae1d21f0a3120a56e7b163af66f709b58f140d024c0ac4f0a362662c7692a738",
+      "bytes": 120724,
+      "distribution": "included"
+    },
+    {
+      "path": "docs/reference/fiserv/fiserv-citizens-mpa-v2905-2026.inventory.json",
+      "sha256": "f2879aa8af269d87e2d1ed068f720bb647cd7e23d8b85960e378ccaa5c8abb52",
+      "bytes": 1330663,
+      "distribution": "included"
+    },
+    {
+      "path": "docs/reference/fiserv/fiserv-citizens-mpa-v2905-2026.md",
+      "sha256": "a31b30ab09f8ea17fac0e101e2c0fd0a1180dc62b9b8f4376d865a7efa853806",
+      "bytes": 3339,
+      "distribution": "included"
+    },
+    {
+      "path": "docs/reference/fiserv/fiserv-pdf-runtime.md",
+      "sha256": "4197df9a3cc07fbedf6c63c16573af84f56d817aaeea6a9ce8ef13f684cc0d8a",
+      "bytes": 10161,
+      "distribution": "included"
+    },
+    {
+      "path": "public/email/two-of-swords.svg",
+      "sha256": "1ec9565e18212c2860900d49b11c46f049511d373bb37351bce3a49a66de4351",
+      "bytes": 297,
+      "distribution": "included"
+    },
+    {
+      "path": "public/email/two-of-swords@2x.png",
+      "sha256": "e04e8dcd854604d899e08edb787312442664e45450fb2e2aca6dc66a0c79d1e8",
+      "bytes": 6357,
+      "distribution": "included"
+    }
+  ]
+}

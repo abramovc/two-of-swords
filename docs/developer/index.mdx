@@ -1,0 +1,50 @@
+---
+title: "Build with Two of Swords"
+description: "Create a test Application, try the merchant experience, and see the results in your Sandbox."
+---
+
+Start with a Test key from your Two of Swords account. Send the merchant details you
+have, choose a pricing model, and use the returned completion URL to finish the
+Application as a merchant.
+
+<Steps>
+  <Step title="Get a Test key">
+    Open **Account → Developer Settings → Test** in Production. Create a key,
+    optionally name it, and save its show-once secret on your server.
+    [Get your key](/credentials).
+  </Step>
+  <Step title="Create a test Application">
+    Send a business legal name, pricing model and saved request ID. Use synthetic
+    data. [Create an Application](/create-applications).
+  </Step>
+  <Step title="Try merchant completion">
+    Open the returned URL to finish the remaining details, review pricing and
+    sign as the test merchant. [Try the merchant journey](/merchant-completion).
+  </Step>
+  <Step title="Inspect the result">
+    Sign in to [Sandbox](https://sandbox.example.invalid) with your verified
+    Production-account email and the Sandbox email code. Open **Applications**
+    and select your test Application. [Inspect results](/retrieve-applications).
+  </Step>
+</Steps>
+
+<div className="payline-doc-figure">
+  <picture noZoom>
+    <source media="(max-width: 560px)" srcSet="/images/docs-assets/application-api-flow-mobile.svg" width="400" height="900" />
+    <img className="payline-doc-image" src="/images/docs-assets/application-api-flow.svg" alt="API flow from merchant details and pricing through Application creation to merchant completion." width="1200" height="520" loading="lazy" noZoom />
+  </picture>
+  <p className="payline-doc-caption">Your server sends merchant details and pricing; Two of Swords returns the merchant completion URL.</p>
+</div>
+
+<Note className="payline-callout">
+Production API access requires explicit Two of Swords approval. Test keys and data stay
+in Sandbox.
+</Note>
+
+<span id="example-verification" />
+<Accordion title="About these examples">
+The guide requests were exercised with synthetic data in Sandbox on October 29,
+2026. That verification covers the shown examples on that release, not every
+input combination or later release. The API reference is copyable; the interactive
+playground is disabled.
+</Accordion>

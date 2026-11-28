@@ -1,0 +1,47 @@
+{
+  "schemaSha256": "32480ae81016cce3c9e02a754eceaece356b348814c4bcc0bc47ad03c3902cd8",
+  "queries": [
+    {
+      "name": "business",
+      "sha256": "19e04a4705c5a90d6a3745df767261b5fd35a3882fcf047b0a14efcd239a466b",
+      "errors": 0
+    },
+    {
+      "name": "registrations",
+      "sha256": "53de2ab25e25e223b60e9755c5fc80b9f8277b74a79f3e81d000d6aa2ed84214",
+      "errors": 0
+    },
+    {
+      "name": "addresses",
+      "sha256": "e1fd68d84929d66aedeaec4dce99866c6795f327c7bb8ab78c8b514aef41f572",
+      "errors": 0
+    },
+    {
+      "name": "names",
+      "sha256": "824178a19d0761b90ec9bf3a7707d18ce17afe3ac1bca38e3be8a07b64305c14",
+      "errors": 0
+    },
+    {
+      "name": "orders",
+      "sha256": "0d98f3d71480c9e20021335e6345a9c8f3dc29c640b516087b5ac67ec59be0be",
+      "errors": 0
+    },
+    {
+      "name": "people",
+      "sha256": "1f1f0beb24614810a20138584b67eeb062e52e4074809c9ddaa7b130103615c6",
+      "errors": 0
+    },
+    {
+      "name": "reviewTasks",
+      "sha256": "04663f658f8828ed7710b12710173aa6cb8b8c11ed01865adee08e20ed072b34",
+      "errors": 0
+    },
+    {
+      "name": "website",
+      "sha256": "46029bf9a6e522056d1140379dc810c1d4e629710f7b8a0c4eb13057f9e5c4a3",
+      "errors": 0
+    }
+  ],
+  "priorQueryTrafficRejected": true,
+  "supportedFieldsPreserved": true
+}

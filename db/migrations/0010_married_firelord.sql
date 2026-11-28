@@ -1,0 +1,3 @@
+ALTER TABLE "individual_packet_completion_links" ADD COLUMN "application_id" uuid;--> statement-breakpoint
+ALTER TABLE "individual_packet_completion_links" ADD CONSTRAINT "individual_packet_completion_links_application_id_applications_id_fk" FOREIGN KEY ("application_id") REFERENCES "public"."applications"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "individual_packet_completion_links_application_id_idx" ON "individual_packet_completion_links" USING btree ("application_id");

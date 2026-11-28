@@ -1,0 +1,4 @@
+ALTER TABLE "opportunity_business_enrichments" DROP CONSTRAINT "opportunity_be_target_check";--> statement-breakpoint
+ALTER TABLE "opportunity_website_analyses" DROP CONSTRAINT "opportunity_website_target_check";--> statement-breakpoint
+ALTER TABLE "opportunity_business_enrichments" ADD CONSTRAINT "opportunity_be_target_check" CHECK ("opportunity_business_enrichments"."account" = 'payline-data' and "opportunity_business_enrichments"."environment" in ('sandbox', 'live'));--> statement-breakpoint
+ALTER TABLE "opportunity_website_analyses" ADD CONSTRAINT "opportunity_website_target_check" CHECK ("opportunity_website_analyses"."account" = 'payline-data' and "opportunity_website_analyses"."environment" in ('sandbox', 'live') and "opportunity_website_analyses"."revision" > 0);

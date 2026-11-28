@@ -1,0 +1,128 @@
+import { writeFileSync } from "node:fs";
+import { created, recovered, reissued, currentApplication, directory, statusExamples, handoffExamples,
+  example, errorExample, curlSample } from "./applications-api-doc-examples";
+import { FISERV_V3_FIELD_DEFINITIONS } from "../../modules/applications/fiserv-v2-field-contract";
+import { getFiservCorePricingFields, getFiservAdvancedPricingFields, FOUR_MODEL_PRICING_REVISION, type FiservPricingMode } from "../../modules/pricing/fiserv-v2-pricing-contract";
+
+const uuid = { type: "string", format: "uuid" };
+const nullableUuid = { anyOf: [uuid, { type: "null" }] };
+const date = { anyOf: [{ type: "string", format: "date-time" }, { type: "null" }] };
+const object = (properties: Record<string, unknown>, required = Object.keys(properties)) => ({ type: "object", additionalProperties: false, properties, required });
+const reference = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+const numeric = { type: ["string", "null"], maxLength: 128,
+  pattern: "^\\s*(?:(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+))?\\s*$",
+  description: "Omitted retains the selected default; null/blank is explicit zero. Decimal strings only; preserved precision. No binary float conversion." };
+const bankKeys = ["bank_name", "bank_account_type", "bank_routing_number", "bank_account_number"];
+const merchantProperties: Record<string, Record<string, unknown>> = Object.fromEntries(FISERV_V3_FIELD_DEFINITIONS.map(field => [field.id, {
+  type: field.valueType === "boolean" ? ["boolean", "null"] : ["string", "null"],
+  ...(field.valueType === "boolean" ? {} : { maxLength: 2048 }),
+  description: `${field.label}. ${field.storageBoundary === "normal_packet_data" ? "Ordinary answer." : "Protected input; encrypted storage and comparison only."} ${field.options?.length ? `Allowed nonblank values: ${field.options.map(o => o.value).join(", ")}. ` : ""}Existing canonical validation and conditional dependencies apply; ordinary null/blank is absent.`,
+}]));
+merchantProperties.business_legal_name = { type: "string", maxLength: 2048, pattern: "\\S", description: "Required legal business name." };
+for (const key of bankKeys) merchantProperties[key] = { ...merchantProperties[key], type: "string", pattern: "\\S" };
+const models: FiservPricingMode[] = ["ic_plus", "flat_rate", "surcharge", "cash_discount"];
+const lifecycleProperties = {
+  applicationId: uuid, status: { enum: ["draft", "in_progress", "submitted", "in_review", "needs_information", "pending", "approved", "declined", "boarded", "live", "dormant", "closed"] },
+  archivedAt: date, ownerUserId: nullableUuid, assigneeUserId: nullableUuid,
+  signing: object({ accepted: { type: "boolean" }, acceptedAt: date, disposition: { enum: [null, "voided", "superseded"] } }),
+  artifacts: object({ state: { enum: ["not_started", "finalizing", "finalization_failed", "finalized", "voided", "superseded", "unavailable"] },
+    versionId: nullableUuid, items: { type: "array", maxItems: 2, items: object({ kind: { enum: ["signed_pdf", "esignature_certificate"] }, mediaType: { const: "application/pdf" }, downloadPath: { type: "string", pattern: "^/api/v1/applications/" } }) } }),
+};
+const schemas = {
+  StatusResponse: object(lifecycleProperties),
+  ApplicationResponse: object({ ...lifecycleProperties,
+    merchantData: object(Object.fromEntries(FISERV_V3_FIELD_DEFINITIONS.map(field => [field.id, { type: field.valueType === "boolean" ? ["boolean", "null"] : ["string", "null"] }]))),
+    fieldStates: object(Object.fromEntries(FISERV_V3_FIELD_DEFINITIONS.map(field => [field.id, { enum: ["available", "absent", "not_applicable"] }]))),
+    pricing: { oneOf: models.flatMap(model => (model === "cash_discount" ? [FOUR_MODEL_PRICING_REVISION] : [FOUR_MODEL_PRICING_REVISION, undefined]).map(revision => object({ model: { const: model }, contract: { const: "fiserv_v3" }, revision: { const: revision ?? null },
+      values: object({ ...Object.fromEntries([...getFiservCorePricingFields(model, revision), ...getFiservAdvancedPricingFields("fiserv_v3")].map(field => [field.key, { type: ["string", "null"] }])),
+        ...Object.fromEntries(["discount_method", "pin_debit", "accept_ebt", "dns_number"].map(key => [key, { type: ["string", "null"] }])) }) }))) },
+  }),
+  MerchantInput: { ...object(merchantProperties, ["business_legal_name"]), dependentRequired: Object.fromEntries(bankKeys.map(k => [k, bankKeys.filter(other => other !== k)])),
+    description: "46 canonical input fields only. If any Bank key is present, all four must be present and valid nonblank strings. DOB and SSN are independent. Currently processing true requires current_processor. All supplied nonblank data is validated before any graph write." },
+  PricingInput: { oneOf: models.map(model => object({ model: { const: model }, overrides: object({
+    ...Object.fromEntries([...getFiservCorePricingFields(model, FOUR_MODEL_PRICING_REVISION), ...getFiservAdvancedPricingFields("fiserv_v3")].map(f => [f.key, numeric])),
+    discount_method: { type: "string", maxLength: 2048, pattern: "^\\s*(monthly|daily)\\s*$" },
+    pin_debit: { type: "string", maxLength: 2048, pattern: "^\\s*(yes|no)\\s*$" }, accept_ebt: { type: "string", maxLength: 2048, pattern: "^\\s*(yes|no)\\s*$" },
+    dns_number: { type: ["string", "null"], maxLength: 2048, description: "Trimmed text; preserves leading zeros. Null/blank remains null." },
+  }, []) }, ["model"])) },
+  CreateInput: object({ requestId: { type: "string", pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" },
+    merchantData: reference("MerchantInput"), pricing: reference("PricingInput"), ownerUserId: nullableUuid, assigneeUserId: nullableUuid }, ["requestId", "merchantData", "pricing"]),
+  ReissueInput: object({ requestId: { type: "string", pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" }, expectedHandoffId: uuid }),
+  ReissueResponse: object({ requestId: uuid, applicationId: uuid, disposition: { enum: ["reissued", "recovered"] }, status: { type: "string" }, handoff: reference("Handoff") }),
+  Handoff: object({ id: nullableUuid, state: { enum: ["active", "expired", "revoked", "pending", "unavailable"] },
+    url: { anyOf: [{ type: "string", format: "uri" }, { type: "null" }], description: "Sensitive merchant credential URL; never log. Null when access unavailable. Recovery never renews expiry." },
+    issuedAt: date, expiresAt: date, purpose: { enum: ["completion_or_signing", "confirmation"] } }),
+  HandoffResponse: object({ applicationId: uuid, status: { enum: ["draft", "in_progress", "submitted", "in_review", "needs_information", "pending", "approved", "declined", "boarded", "live", "dormant", "closed"] }, handoff: reference("Handoff") }),
+  CreateResponse: object({ requestId: uuid, applicationId: uuid, disposition: { enum: ["created", "recovered"] }, status: { type: "string" }, handoff: reference("Handoff") }),
+  EligibleUsersResponse: object({ users: { type: "array", maxItems: 100, items: object({ userId: uuid, name: { type: ["string", "null"] }, email: { type: "string" }, eligibleFor: { type: "array", items: { enum: ["owner", "assignee"] }, minItems: 2, maxItems: 2, uniqueItems: true } }) }, nextCursor: { type: ["string", "null"] } }),
+  Error: object({ error: object({ code: { enum: ["invalid_request", "unauthenticated", "capability_denied", "not_found", "request_conflict", "handoff_changed", "signing_input_locked", "already_signed", "reissue_ineligible", "payload_too_large", "unsupported_media_type", "validation_failed", "rate_limited", "operation_unconfirmed", "protected_data_unavailable", "artifact_not_ready", "artifact_unavailable", "service_unavailable"] }, message: { type: "string" }, fields: { type: "array", items: object({ path: { type: "string" }, code: { type: "string" } }) }, retryable: { type: "boolean" } }), supportReference: uuid }),
+};
+const response = (schema: string, description: string, examples: Record<string, unknown>) => ({ description,
+  headers: { "Cache-Control": { schema: { const: "no-store" } } },
+  content: { "application/json": { schema: reference(schema), examples } } });
+const errors = (read = false, artifact = false, directory = false) => Object.fromEntries(
+  (read ? [400, 401, 403, ...(directory ? [] : [404]), ...(artifact ? [409] : []), 429, 503] : [400, 401, 403, 404, 409, 413, 415, 422, 429, 503])
+    .map(code => [code, { ...response("Error", `Safe ${code} error. No submitted values or credentials.`,
+      { error: example(errorExample(code, read, artifact), "Illustrative error; support reference is synthetic") }),
+      ...(code === 429 ? { headers: { "Cache-Control": { schema: { const: "no-store" } },
+        "Retry-After": { schema: { type: "integer", minimum: 1, maximum: 60 }, example: 30 } } } : {}) }]));
+const page = (slug: string, title: string, description: string, content?: string) => ({ "x-mint": {
+  href: `/api-reference/${slug}`, metadata: { title, sidebarTitle: title, description }, ...(content ? { content } : {}) } });
+// Override the generated JSON-looking string for a binary response, retaining errors.
+const binaryResponseContent = '<ResponseExample>\n\n```text 200\nBinary PDF bytes, saved to signed-application.pdf.\nCheck the HTTP result before opening the file.\n```\n\n' +
+  [400, 401, 403, 404, 409, 429, 503].map(status => `\`\`\`json ${status}\n${JSON.stringify(errorExample(status, true, true), null, 2)}\n\`\`\``).join("\n\n") +
+  '\n\n</ResponseExample>';
+const callerNotes = {
+  "create": "Save a UUID v4 `requestId` and the original body before sending. After a timeout or `503 operation_unconfirmed`, back off and retry both unchanged. Equivalent original intent recovers the same Application with its current status and handoff, even after merchant edits or key replacement; different intent returns `409 request_conflict`. Identity includes the environment, tenant and stable caller.\n\nPricing defaults resolve once. Creation does not send email, submit to a processor or renew completion access. No query parameters are accepted. The body limit is 65,536 UTF-8 bytes; strings allow 2,048 characters and numeric pricing strings 128.\n\nSave the body as `create.json`; see [Create an Application](/create-applications) for input rules and safe request setup.",
+  "directory": "Returns current active members eligible for both owner and assignee assignment. These are work assignments, not merchant ownership or signer identity; IDs are revalidated at creation. This endpoint needs `applications:eligible-users:read`.\n\n`limit` defaults to 50 and allows 1\u2013100. Use the opaque `nextCursor`, URL-encoded as `cursor`, for continuation; null means the last page. Only these two query parameters are accepted. See [optional assignment](/create-applications#pricing-and-optional-assignment).",
+  "current": "This response contains current ordinary and raw protected answers, including merchant edits, plus saved pricing. Keep it private: never log or cache it. Field states distinguish available, absent and not applicable. Unreadable protected data returns `protected_data_unavailable`; there is no fallback to signed snapshots or current defaults. An access audit must commit before release.\n\nNo query parameters are accepted. Current answers and immutable signed evidence are separate; see [Inspect results](/retrieve-applications).",
+  "status": "Use this endpoint for polling without retrieving protected answers or a merchant completion URL. Read Application status, `signing.accepted` and `artifacts.state` separately. Signing remains accepted if file finalization fails; contradictory evidence is unavailable, not proof of readiness.\n\nPoll with backoff and honor `Retry-After` on `429`. GETs share the 120-attempt per-caller/60-second limit, including across key replacement. No query parameters are accepted. See [status and artifact states](/retrieve-applications#poll-status-through-the-api).",
+  "download": "Use a finalized version and either `signed_pdf` or `esignature_certificate`. This endpoint streams the existing immutable PDF directly: it does not regenerate a file, redirect to storage or expose a storage URL/key. Authenticate with your API key, not a merchant cookie. No query parameters or range delivery are supported; the object limit is 20 MiB.\n\nScope, lineage, size and checksum are verified and access audit commits before bytes are released. Inaccessible versions return `404`, unfinished files `409 artifact_not_ready`, and storage/integrity failures `503 artifact_unavailable`. Save privately and check the HTTP result before opening the output. See [download instructions](/retrieve-applications#download-signed-files).",
+  "reissue": "Get the current handoff ID, then persist a new UUID v4 and original reissue body. After a timeout or `503 operation_unconfirmed`, back off and retry the same operation. Changed intent returns `request_conflict`; competing new operations can return `handoff_changed`, requiring reconciliation. Recovery returns the current handoff without renewing expiry, even after later reissue or signing.\n\nOnly authorized machine-created unsigned, unfrozen `draft`/`in_progress` Applications qualify. Archived or linked-Merchant records, ambiguous sessions and building/active/accepted signing deny reissue; failed PDF finalization cannot reopen signing. A new 30-day grant preserves answers, pricing and documents while invalidating predecessor URLs, cookies and delayed writes.\n\nNo query parameters are accepted. The body limit is 1,024 UTF-8 bytes with an 8-second read deadline and 30 attempts per caller/60 seconds. Save as `reissue.json`; see [eligibility and retries](/reissue-access).",
+  "handoff": "Read `handoff.state`, URL, expiry and purpose. Expired, revoked or unavailable access has no usable URL. Treat an active URL as a merchant credential and never log it. GET does not issue or renew access; use [explicit replacement](/reissue-access) only when eligible.\n\nAfter signing, a usable URL has confirmation purpose and never creates another ceremony. No query parameters are accepted. See [merchant completion](/merchant-completion#get-the-current-link)."
+};
+const document = { openapi: "3.1.0", info: { title: "Applications API — creation, recovery, retrieval and explicit reissue", version: "1.0.0",
+  description: "Current answers and signed evidence are separate; retrieval and downloads require a committed sensitive-access audit. Artifact objects are bounded to 20 MiB, checksum/size verified before audit commit, then streamed without exposing storage URLs. GET status contains no protected values or merchant credential URL. Unreadable current authority returns protected_data_unavailable; no snapshot fallback. Artifact lookup is 404 if inaccessible, 409 artifact_not_ready before completion, or 503 artifact_unavailable for integrity/storage failure. Clerk organization API keys and current local capabilities required. Tenant/environment/stable caller come from verified authority. 30 create attempts, 30 separate reissue attempts and 120 shared GET attempts per 60-second fixed window per stable caller; key replacement does not reset counters. Create body cap 65,536 UTF-8 bytes; reissue body cap 1,024 UTF-8 bytes with 8-second read deadline, strings 2,048 characters, numeric pricing overrides 128 characters. Unknown fields rejected. Every implemented response is no-store. Persist requestId before the first attempt; after network failure/503 retry the original request, never generate a new ID. Schema defaults intentionally absent. Existing UI and signing remain unchanged. Protected values must never be logged by clients." },
+  servers: [{ url: "https://sandbox.example.invalid/api/v1", description: "Isolated Sandbox" }, { url: "https://app.example.invalid/api/v1", description: "Production; separate activation required" }],
+  security: [{ PartnerApiKey: [] }],
+  paths: {
+    "/applications": { post: { operationId: "createApplication",
+      ...page("create-or-recover-the-same-durable-application", "Create an Application", "Create an Application or recover the result of the same request.", callerNotes.create),
+      "x-codeSamples": curlSample("POST", "/applications", "create-response.json", "create.json"), summary: "Create or recover the same durable Application", "x-capability": "applications:create",
+      description: "UUID v4 identity is environment + tenant + stable caller + requestId. Equivalent normalized original intent recovers regardless of later merchant edits, defaults, allocation or lifecycle; different intent conflicts. Pricing defaults resolve once. Protected receipt comparison is encrypted. No email, processor submission or link renewal is implied.",
+      requestBody: { required: true, content: { "application/json": { schema: reference("CreateInput"), examples: { minimal: { value: { requestId: "6de50264-993b-4ac3-9232-1b8ca6d784c1", merchantData: { business_legal_name: "Sandbox Cedar Shop LLC" }, pricing: { model: "ic_plus" } } }, partial: { value: { requestId: "09a18e23-e682-4a86-b450-e2aa23125ee3", merchantData: { business_legal_name: "Sandbox Cedar Shop LLC", currently_processing_credit_cards: false, owner_date_of_birth: "1990-01-02" }, pricing: { model: "surcharge", overrides: { credit_card_per_transaction_fee: " .1250 ", batch_fee: null } }, ownerUserId: null } } } } } },
+      responses: { ...errors(), "201": response("CreateResponse", "Durably created; disposition created.", { created: example(created, "New Application") }), "200": response("CreateResponse", "Same Application recovered; current status and handoff, disposition recovered.", { recovered: example(recovered, "Same request recovered") }) } } },
+    "/applications/eligible-users": { get: { operationId: "eligibleApplicationUsers",
+      ...page("discover-current-eligible-local-allocation-users", "List eligible users", "Find users you can assign as Application owner or assignee.", callerNotes.directory),
+      "x-codeSamples": curlSample("GET", "/applications/eligible-users?limit=50", "eligible-users.json"), summary: "Discover current eligible local allocation users", "x-capability": "applications:eligible-users:read",
+      parameters: [{ in: "query", name: "limit", schema: { type: "integer", minimum: 1, maximum: 100 }, description: "Omitted means 50." }, { in: "query", name: "cursor", schema: { type: "string", maxLength: 2048 }, description: "Opaque environment/tenant-scoped continuation. Active membership is rechecked on new creation." }],
+      responses: { ...errors(true, false, true), "200": response("EligibleUsersResponse", "Current active members of this tenant; deterministic UUID order.", { members: example(directory, "Final directory page") }) } } },
+    "/applications/{applicationId}": { get: { operationId: "getApplication",
+      ...page("retrieve-current-authorized-answers-and-resolved-pricing", "Get an Application", "Retrieve current answers and the pricing saved for an Application.", callerNotes.current),
+      "x-codeSamples": curlSample("GET", "/applications/$APPLICATION_ID", "application.json"), summary: "Retrieve current authorized answers and resolved pricing", "x-capability": "applications:read",
+      description: "All 46 canonical fields and field states, including merchant edits and raw protected values. Audit records the verified caller/key and scope before any response release; failed or ambiguous commit returns a safe 503. Values never fall back to signed snapshots or current defaults. No query parameters.",
+      parameters: [{ in: "path", name: "applicationId", required: true, schema: uuid }], responses: { ...errors(true), "200": response("ApplicationResponse", "Current data; treat the entire response as sensitive and never log or cache it.", { current: example(currentApplication, "Partially completed synthetic Application") }) } } },
+    "/applications/{applicationId}/status": { get: { operationId: "getApplicationStatus",
+      ...page("poll-signing-acceptance-and-independent-artifact-readiness", "Get status", "Check Application progress, signing acceptance and signed-file readiness.", callerNotes.status),
+      "x-codeSamples": curlSample("GET", "/applications/$APPLICATION_ID/status", "status.json"), summary: "Poll signing acceptance and independent artifact readiness", "x-capability": "applications:read",
+      description: "Accepted signing stays accepted if finalization fails. No protected answers, private storage identifiers or merchant URL. Contradictory evidence is unavailable. No query parameters.",
+      parameters: [{ in: "path", name: "applicationId", required: true, schema: uuid }], responses: { ...errors(true), "200": response("StatusResponse", "Safe current lifecycle and immutable artifact metadata.", statusExamples) } } },
+    "/applications/{applicationId}/artifacts/{artifactVersionId}/{kind}": { get: { operationId: "downloadApplicationArtifact",
+      ...page("download-an-existing-immutable-signed-artifact", "Download a signed file", "Download an available signed Application PDF or signature certificate.", callerNotes.download + "\n\n" + binaryResponseContent),
+      "x-codeSamples": curlSample("GET", "/applications/$APPLICATION_ID/artifacts/$ARTIFACT_VERSION_ID/signed_pdf", "signed-application.pdf"), summary: "Download an existing immutable signed artifact", "x-capability": "applications:read",
+      description: "Current authorization and exact Application/version/kind are rechecked on every download. Private PDF size/checksum and immutable lineage must pass before audit commit and streamed byte release. No regeneration, redirect, Blob URL/key, merchant cookie, query parameters or range delivery. Maximum object size 20 MiB. Audit/commit failure releases no PDF bytes.",
+      parameters: [{ in: "path", name: "applicationId", required: true, schema: uuid }, { in: "path", name: "artifactVersionId", required: true, schema: uuid }, { in: "path", name: "kind", required: true, schema: { enum: ["signed_pdf", "esignature_certificate"] } }],
+      responses: { ...errors(true, true), "200": { description: "Binary PDF bytes (application/pdf), not JSON. Saved by the request example to signed-application.pdf after committed access audit.", headers: { "Cache-Control": { schema: { const: "no-store" } }, "Content-Disposition": { schema: { type: "string" } } }, content: { "application/pdf": { schema: { type: "string", format: "binary" } } } } } } },
+    "/applications/{applicationId}/handoff/reissue": { post: { operationId: "reissueApplicationHandoff",
+      ...page("explicitly-replace-eligible-unsigned-access", "Replace a completion link", "Replace an eligible unsigned link using its current handoff ID.", callerNotes.reissue),
+      "x-codeSamples": curlSample("POST", "/applications/$APPLICATION_ID/handoff/reissue", "reissue-response.json", "reissue.json"), summary: "Explicitly replace eligible unsigned access", "x-capability": "applications:handoff:reissue",
+      description: "Requires a canonical draft/in_progress Application, one authoritative session and the expected active, expired or revoked predecessor. No archive, merchant linkage, ambiguous authority, building/active signing input or signing ceremony. Atomically retires the predecessor, issues one new 30-day grant, rotates session access and rebinds the same session; answers, pricing, documents and protected records remain. Old URLs/cookies/delayed writes fail. Receipt identity is environment + tenant + stable caller + Application + handoff_reissue + requestId. Same request recovers current handoff without renewal even after later reissue/signing; changed expectedHandoffId conflicts. Different operations on one predecessor return handoff_changed to the loser. After network failure/503 retry the original request. Revoked old credentials are never revived. No query parameters. 1,024 UTF-8 byte body, 8-second read deadline, 30 attempts per 60 seconds per stable caller independent of key replacement.",
+      parameters: [{ in: "path", name: "applicationId", required: true, schema: uuid }],
+      requestBody: { required: true, content: { "application/json": { schema: reference("ReissueInput"), example: { requestId: "6e037ebc-8094-4dc9-83e3-dcf3b9bb7505", expectedHandoffId: "71a6b94b-e538-494f-a7cb-e61dbe9a9871" } } } },
+      responses: { ...errors(), "200": response("ReissueResponse", "Durable reissue or same-operation recovery, with current handoff projection.", { reissued: example(reissued, "Fresh grant replaces the predecessor"), recovered: example({ ...reissued, disposition: "recovered" }, "Same reissue request recovered") }) } } },
+    "/applications/{applicationId}/handoff": { get: { operationId: "getApplicationHandoff",
+      ...page("recover-current-handoff-without-issuance-or-renewal", "Get the completion link", "Retrieve the current completion link without extending its expiry.", callerNotes.handoff),
+      "x-codeSamples": curlSample("GET", "/applications/$APPLICATION_ID/handoff", "handoff.json"), summary: "Recover current handoff without issuance or renewal", "x-capability": "applications:read",
+      parameters: [{ in: "path", name: "applicationId", required: true, schema: uuid }], responses: { ...errors(true), "200": response("HandoffResponse", "Current authorized handoff; expired/revoked/unavailable URL is null. Signing purpose is confirmation.", handoffExamples) } } },
+  }, components: { securitySchemes: { PartnerApiKey: { type: "http", scheme: "bearer", bearerFormat: "Clerk organization API key" } }, schemas } };
+writeFileSync("docs/openapi/applications-v1.json", JSON.stringify(document, null, 2) + "\n");

@@ -1,0 +1,44 @@
+# dependencies
+/node_modules
+
+# next.js
+.next/
+out/
+
+# production
+build/
+
+# local env files
+.env*
+!.env.example
+
+# type/build cache
+*.tsbuildinfo
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# generated Fiserv PDF inspection outputs
+tmp/fiserv-pdf-drift/
+tmp/fiserv-pdf-overlays/
+
+# system files
+.DS_Store
+.vercel
+
+# Local verification artifacts
+.venv*/
+tmp/
+output/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Operator-supplied processor documents: never add restored release assets to history.
+# Supplied processor binaries remain local to the operator.
+/assets/pdf-templates/fiserv/fiserv-citizens-mpa-v2905-2026.pdf
+/assets/legal-resources/fiserv/fiserv-program-guide-gencp-kb-2907-pg-07.01.26.pdf

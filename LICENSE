@@ -1,0 +1,134 @@
+TWO OF SWORDS SOURCE-AVAILABLE LICENSE 1.0
+
+Licensor: Under, Inc.
+
+1. Scope and definitions
+
+This license applies only to original Two of Swords software and documentation
+that Under, Inc. has authority to license and makes available under this license
+(the "Software"). It does not grant rights in separately licensed third-party
+software, fonts, processor documents, reference data, trademarks or other material.
+Those materials remain subject to their own terms and permissions.
+
+"You" means the individual or legal entity exercising these rights. "Your business
+operations" means activities conducted for your own business, including serving
+your customers and merchants, working with your agents and contractors, accepting
+applications, providing public forms and APIs, and operating related workflows.
+It includes generating revenue from your underlying business services. It does
+not include selling the Software or selling access to its framework functionality
+as a software product or hosted platform.
+
+"Substantial framework functionality" means a material part of the Software's
+application, intake, merchant, document, signing, partner, residual or related
+workflow capabilities offered as functionality of another software product. It is
+assessed by the functionality supplied, not solely by copied line count, branding,
+packaging or whether the Software has been modified. Mere interaction with your
+own business through a form, portal or API is not, by itself, such an embedding.
+
+2. Free permitted use
+
+Subject to this license, Under, Inc. grants you a worldwide, nonexclusive,
+royalty-free right to access, copy, run, study and modify the Software for your
+business operations. You may let your employees, agents, contractors, customers,
+merchants and other participants use your installation, forms, portals and APIs
+in connection with those operations. Their being outside your company does not
+by itself require a commercial license. You may make and keep backups.
+
+No general right to redistribute the original or modified source code or other
+Software copies is granted. Each business must obtain its base Software directly
+from a repository or distribution authorized by Under, Inc. You may give your
+employees and contractors access to copies solely as necessary to operate,
+maintain or modify your permitted installation, under your control and subject to
+this license. That access does not authorize them to publish, mirror, repackage
+or independently redistribute the Software. You are not required to publish your
+modifications or business data merely because you run or modify the Software.
+
+Delivery of the client-side code necessary for participants to use your permitted
+forms, portals and APIs is permitted solely for that use. It does not grant those
+participants a general source-code distribution right or expand section 4.
+
+To the extent Under, Inc. owns and can license patent claims necessarily
+infringed by the unmodified Software, it grants the same limited right to practice
+those claims for uses permitted by this license. No rights to other patent claims
+or third-party patents are granted.
+
+3. Paid services are permitted
+
+You may charge for installation, configuration, customization, maintenance,
+training and support for another business's permitted use. The customer must obtain the base Software directly from an Under, Inc.-authorized
+repository or distribution. You may access and modify that customer's copy, and
+return your changes within its controlled installation or private repository,
+solely to perform those services. This grants no general distribution, public
+fork, mirror or repackaging right. Charging for that work is permitted; selling
+a license to, or charging for copies of, the underlying Software is not.
+
+You may administer a customer-owned or customer-controlled installation on that
+customer's behalf. The customer must have continuing control of its installation,
+service accounts and data and the ability to retain and operate the Software
+independently of your services. Remote administration and recurring support fees
+do not alone make this prohibited hosted-platform access. A service in which you
+retain control of the platform and sell customers the right to use it is hosted
+platform access, even if the fee is described as support or customization.
+
+4. Separate commercial license required
+
+Without a separate written commercial license from Under, Inc., you may not:
+
+(a) resell the Software or framework, including charging for Software licenses
+    or copies, whether original or modified;
+(b) sell access to a hosted platform that provides the Software's framework
+    functionality for customers to operate their businesses; or
+(c) embed substantial framework functionality in a commercial software product,
+    whether monetized through sales, license or access fees, advertising, paid
+    bundles, or another direct or indirect commercial model. Offering the product
+    without a software-access fee does not remove this restriction. Permitted paid
+    installation, customization and support under section 3 do not alone make a
+    customer's own-business installation such a commercial software product.
+
+Charging merchants or customers for your own underlying business services, and
+letting them use forms, portals or APIs to receive those services, is permitted
+under section 2. It is not prohibited solely because those services generate
+revenue or because participants access the Software remotely. This exception
+does not permit selling software-platform access under another label.
+
+A commercial license is a separate agreement; this license sets no commercial
+price and makes no promise that such an agreement will be offered.
+
+5. Notices and other rights
+
+Retain this license and existing copyright, attribution and third-party notices
+in copies of the Software. Identify material changes in copies supplied through the narrow access and
+service permissions above. Do not claim endorsement by Under, Inc. This license grants no right to
+use its names, marks or logos except as necessary for truthful attribution.
+It neither replaces third-party licenses nor authorizes redistribution of
+third-party material for which permission has not been established. Your
+independent code that does not incorporate the Software is not subject to these
+restrictions merely because it communicates with the Software.
+
+6. Duration and compliance
+
+The grant is perpetual while you comply with this license. There is no automatic
+expiration of its commercial restrictions and no automatic conversion to an
+open-source or other license. If you breach this license, the rights it grants
+you terminate. They are reinstated if you cure the breach within 30 days after
+you first become aware of it, unless your rights previously terminated for the
+same kind of breach. Rights in versions already received are governed by the
+license supplied with those versions, not an unannounced later revision.
+
+7. No warranty; limitation of liability
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. UNDER, INC. IS NOT
+LIABLE FOR CLAIMS, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS
+USE, WHETHER IN CONTRACT, TORT OR OTHERWISE. NOTHING IN THIS LICENSE EXCLUDES
+LIABILITY OR RIGHTS THAT APPLICABLE LAW DOES NOT ALLOW TO BE EXCLUDED.
+
+8. Contributions and reserved rights
+
+Providing access to the source is not an invitation or agreement to accept
+outside code contributions. No contribution license or assignment is created by
+this license. Outside code contributions will not be accepted until separate
+contribution terms have been established. All rights not expressly granted are
+reserved. This is a custom source-available license, not an OSI-approved
+open-source license.

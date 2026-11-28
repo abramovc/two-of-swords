@@ -1,0 +1,98 @@
+/* Keep Mint's shell and API fields; match Two of Swords's title and reading hierarchy. */
+:root {
+  --payline-docs-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+body, #navbar, #sidebar, #content-area {
+  font-family: var(--payline-docs-sans);
+}
+
+#page-title {
+  color: #172033;
+  font-family: Fraunces, Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 38px;
+  letter-spacing: -0.01em;
+}
+
+#header p {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+#content > p, #content .step p, #content .accordion-content > p {
+  font-size: 16px;
+  line-height: 26px;
+  margin-block: 12px;
+}
+
+#content-area :is(h2, h3, h4, h5, h6) {
+  font-family: var(--payline-docs-sans);
+}
+
+#content h2, #content h3 {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+#content > h2 {
+  font-size: 22px;
+  line-height: 28px;
+  margin-top: 32px;
+}
+
+#content > h3 {
+  font-size: 18px;
+  line-height: 24px;
+  margin-top: 24px;
+}
+
+#content .payline-callout {
+  padding: 12px 16px;
+}
+
+#content .payline-callout p {
+  font-size: 14px;
+  line-height: 22px;
+  margin-block: 0;
+}
+
+/* Inline figures retain their source proportions. */
+#content .payline-doc-figure {
+  width: 100%;
+  max-width: 720px;
+  margin: 24px auto;
+}
+
+#content .payline-doc-menu {
+  max-width: 480px;
+}
+
+#content .payline-doc-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #E5EAF0;
+  border-radius: 8px;
+  margin: 0;
+}
+
+#content .payline-doc-caption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: #536170;
+}
+
+/* The panel textarea shares its ID with this input: hide only the floating bar. */
+.chat-assistant-floating-input {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  #page-title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}

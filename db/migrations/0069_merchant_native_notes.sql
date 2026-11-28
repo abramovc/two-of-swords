@@ -1,0 +1,5 @@
+ALTER TABLE "application_notes" DROP CONSTRAINT "application_notes_one_source_check";--> statement-breakpoint
+ALTER TABLE "application_notes" ADD COLUMN "merchant_id" uuid;--> statement-breakpoint
+ALTER TABLE "application_notes" ADD CONSTRAINT "application_notes_merchant_scope_fk" FOREIGN KEY ("merchant_id","organization_id") REFERENCES "public"."merchants"("id","organization_id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "application_notes_merchant_created_idx" ON "application_notes" USING btree ("merchant_id","created_at","id");--> statement-breakpoint
+ALTER TABLE "application_notes" ADD CONSTRAINT "application_notes_one_source_check" CHECK (num_nonnulls("application_notes"."application_id", "application_notes"."opportunity_id", "application_notes"."merchant_id") = 1);

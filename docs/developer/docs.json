@@ -1,0 +1,28 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Two of Swords Developers",
+  "colors": { "primary": "#0F766E", "light": "#2DD4BF", "dark": "#0F766E" },
+  "appearance": { "default": "light", "strict": true },
+  "fonts": { "heading": { "family": "Fraunces", "weight": 500, "source": "/fonts/fraunces-latin.woff2", "format": "woff2" } },
+  "logo": "/favicon.svg",
+  "favicon": "/favicon.svg",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          { "group": "Get started", "pages": ["index", "credentials", "create-applications"] },
+          { "group": "Complete and inspect", "pages": ["merchant-completion", "retrieve-applications", "reissue-access"] }
+        ]
+      },
+      { "tab": "API reference", "openapi": "openapi/applications-v1.json" }
+    ]
+  },
+  "api": {
+    "playground": { "display": "none" },
+    "examples": { "languages": ["curl"], "defaults": "required" }
+  },
+  "navbar": { "links": [{ "label": "Two of Swords", "href": "https://www.twoofswords.dev/" }] },
+  "seo": { "indexing": "navigable" }
+}

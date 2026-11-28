@@ -1,0 +1,10 @@
+/* bf2fcdca record content motion and container breakpoint; Tailwind 3 runtime. */
+.root { container-type: inline-size; }
+.content { min-height: 70vh; padding-top: 32px; animation: record-tab-enter 160ms ease-out; }
+.desktopCopy { display: none; }
+@container (min-width: 42rem) {
+  .desktopCopy { display: inline-flex; }
+  .mobileCopy { display: none; }
+}
+@keyframes record-tab-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .content { animation: none; } }

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/fiserv_pdf_writer.py": {
+      "includeFiles": "assets/{pdf-templates/fiserv/fiserv-citizens-mpa-v2905-2026.pdf,fonts/{allura,noto-sans}/**}",
+      "maxDuration": 30
+    }
+  }
+}

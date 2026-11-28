@@ -1,0 +1,4 @@
+ALTER TABLE "opportunities" ADD COLUMN "working_state" jsonb DEFAULT '{"fields":{}}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "opportunities" ADD COLUMN "working_revision" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "opportunities" ADD CONSTRAINT "opportunities_working_state_object_check" CHECK (jsonb_typeof("opportunities"."working_state") = 'object' and "opportunities"."working_state" ? 'fields' and jsonb_typeof("opportunities"."working_state"->'fields') = 'object');--> statement-breakpoint
+ALTER TABLE "opportunities" ADD CONSTRAINT "opportunities_working_revision_check" CHECK ("opportunities"."working_revision" >= 0);

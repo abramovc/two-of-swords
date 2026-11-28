@@ -1,0 +1,42 @@
+Category,Label,Type,Required,Value
+banking,Bank Name,textfield,Yes,Chase
+banking,Account Type,radios,Yes,Checking
+banking,Routing Number,textfield,Yes,100200300
+banking,Account Number,textfield,Yes,900500500
+business,Legal Name,textfield,Yes,Legal Name
+business,DBA Name,textfield,Yes,DBA Name
+business,Tax ID,textfield,Yes,98-7654456
+business,Company Structure,select,Yes,Limited Liability Company (LLC)
+business,Established Date,date,Yes,05/01/2026
+business,Business Website,website,Yes,https://business.example/
+business,Business Address,address,Yes,5160 Venice Boulevard
+business,City,textfield,Yes,Los Angeles
+business,State,select,Yes,California
+business,Zip,textfield,Yes,90019
+business,Legal Address,address,Yes,5160 Venice Boulevard
+business,City,textfield,Yes,Los Angeles
+business,State,select,Yes,California
+business,Zip,textfield,Yes,90019
+business,Describe the products or services you sell,textfield,Yes,Product description
+business,Choose your industry (type to search),select,Yes,Veterinary Services
+personal,First Name,textfield,Yes,Bob
+personal,Last Name,textfield,Yes,Smith
+personal,Email,email,Yes,bob@example.test
+personal,Phone Number,twilio,Yes,16027500000
+personal,Home Address,address,Yes,400 West Camelback Road
+personal,City,textfield,Yes,Phoenix
+personal,State,select,Yes,Arizona
+personal,Zip,textfield,Yes,85013
+personal,Title,textfield,Yes,President
+personal,Ownership Pct,number,Yes,50
+personal,Date of Birth,date,Yes,05/01/2000
+personal,SSN,textfield,Yes,123-65-4654
+personal,Do you have additional owners with 25% or more ownership?,radios,Yes,No
+processing,Do you currently accept credit cards?,radios,Yes,Yes
+processing,What processor do you work with?,textfield,Yes,FiServ
+processing,Why are you leaving this processor?,textfield,Yes,NA
+processing,Estimated monthly processing volume,number,Yes,50000
+processing,Largest transaction amount,number,Yes,750
+processing,Average transaction amount,number,Yes,250
+processing,Sale Types,addsToTotal,Yes,"50, 50"
+processing,What is your refund policy?,radios,No,No refunds

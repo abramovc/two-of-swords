@@ -1,0 +1,2 @@
+ALTER TABLE "online_application_forms" ALTER COLUMN "slug" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "online_application_forms" ADD CONSTRAINT "online_application_forms_published_slug_check" CHECK ("online_application_forms"."status" <> 'published' OR ("online_application_forms"."slug" IS NOT NULL AND length(trim("online_application_forms"."slug")) > 0));

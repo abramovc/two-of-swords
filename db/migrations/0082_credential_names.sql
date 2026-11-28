@@ -1,0 +1,1 @@
+ALTER TABLE "partner_credential_operations" ADD COLUMN "name" varchar(100);

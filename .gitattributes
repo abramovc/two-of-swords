@@ -1,0 +1,6 @@
+*.pdf binary
+
+# License checksums include the upstream line endings.
+assets/fonts/**/OFL.txt -text
+# Preserve third-party notices verbatim, including upstream whitespace and line endings.
+docs/third-party/notices/*.txt -text -whitespace

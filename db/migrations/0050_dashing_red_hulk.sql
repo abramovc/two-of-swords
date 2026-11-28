@@ -1,0 +1,4 @@
+ALTER TABLE "opportunities" ADD COLUMN "linked_application_id" uuid;--> statement-breakpoint
+ALTER TABLE "opportunities" ADD CONSTRAINT "opportunities_application_scope_fk" FOREIGN KEY ("linked_application_id","organization_id") REFERENCES "public"."applications"("id","organization_id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "opportunities_linked_application_idx" ON "opportunities" USING btree ("linked_application_id");--> statement-breakpoint
+ALTER TABLE "opportunities" ADD CONSTRAINT "opportunities_application_link_check" CHECK (("opportunities"."linked_application_id" is not null) = ("opportunities"."status" = 'application_created'));

@@ -1,0 +1,1 @@
+ALTER TABLE "opportunity_middesk_acquisitions" DROP CONSTRAINT "opportunity_middesk_website_completion_check";

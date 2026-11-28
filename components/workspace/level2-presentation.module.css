@@ -1,0 +1,106 @@
+/* PR231 Level 2 responds to workspace width, including the Assistant pane. */
+.navigation {
+  display: contents;
+}
+.identity {
+  margin-top: 20px;
+}
+.title {
+  font-size: 28px;
+}
+.mobileBar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 24px -20px 0;
+  padding: 0 20px;
+  border-bottom: 1px solid #e4eaf0;
+  background: white;
+}
+.tabs,
+.heading,
+.desktopAction {
+  display: none;
+}
+.mobileAction {
+  margin-right: -10px;
+}
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  overflow-y: auto;
+  border: 1px solid #e4eaf0;
+  border-radius: 16px 16px 0 0;
+  padding: 0 0 max(24px, env(safe-area-inset-bottom));
+  background: white;
+  color: #16212e;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+.sheet[open] {
+  animation: section-sheet-in 200ms ease-out;
+}
+@keyframes section-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (min-width: 640px) {
+  .mobileBar {
+    margin-inline: -32px;
+    padding-inline: 32px;
+  }
+}
+@container (min-width: 42rem) {
+  .mobileBar,
+  .mobileAction {
+    display: none;
+  }
+  .tabs {
+    display: flex;
+    margin-top: 40px;
+    border-bottom: 1px solid #e4eaf0;
+  }
+  .heading {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .desktopAction {
+    display: flex;
+  }
+  .identity {
+    margin-top: 32px;
+  }
+  .title {
+    font-size: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+
+/* 949 record Details only; legacy/inspection callers retain their existing layout. */
+.recordMobileBar { margin-top: 0; }
+.recordSections { display: none; }
+.recordGrid { margin-top: 24px; }
+@container (min-width: 42rem) {
+  .recordGrid { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 40px; margin-top: 0; }
+  .opportunityRecordGrid { margin-top: 40px; }
+  .recordSections { display: block; }
+  .recordHeading { margin-top: 0; }
+  .inlineActions { justify-content: flex-start; }
+}

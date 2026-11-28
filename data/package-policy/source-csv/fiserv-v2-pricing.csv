@@ -1,0 +1,43 @@
+section,pricing_mode,field_key,label,default_value,unit,visibility,status,related_issue,notes
+core_pricing,ic_plus,authorization_fee,Authorization Fee,0.10,currency,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,ic_plus,transaction_fee,Transaction Fee,0.10,currency,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,ic_plus,gateway_transaction,Gateway Transaction,0.10,currency,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,ic_plus,visa_qualified,Visa Qualified,0.50,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,ic_plus,mastercard_qualified,Mastercard Qualified,0.50,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,ic_plus,discover_qualified,Discover Qualified,0.50,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,ic_plus,amex_qualified,Amex Qualified,0.50,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,surcharge,credit_card_surcharge,Credit Card Surcharge,3,percent,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+core_pricing,surcharge,credit_card_discount_fee,Credit Card Discount Fee,3,percent,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+core_pricing,surcharge,visa_credit_card_discount_fee,Visa Credit Card Discount Fee,3,percent,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+core_pricing,surcharge,mastercard_credit_card_discount_fee,Mastercard Credit Card Discount Fee,3,percent,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+core_pricing,surcharge,discover_credit_card_discount_fee,Discover Credit Card Discount Fee,3,percent,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+core_pricing,surcharge,debit_card_discount_fee,Debit Card Discount Fee,0,percent,internal_configured,reference_default,implementation reference,Intentional zero reference value; do not collapse with null.
+core_pricing,surcharge,debit_card_transaction_fee,Debit Card Transaction Fee,0,percent,internal_configured,reference_default,implementation reference,Intentional zero reference value; do not collapse with null.
+core_pricing,flat_rate,authorization_fee,Authorization Fee,0.10,currency,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,flat_rate,transaction_fee,Transaction Fee,0.10,currency,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,flat_rate,gateway_transaction,Gateway Transaction,0.10,currency,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,flat_rate,visa_qualified,Visa Qualified,2.75,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,flat_rate,mastercard_qualified,Mastercard Qualified,2.75,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,flat_rate,discover_qualified,Discover Qualified,2.75,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+core_pricing,flat_rate,amex_qualified,Amex Qualified,3.50,percent,internal_configured,reference_default,implementation reference,Runtime pricing behavior is not implemented by this source CSV.
+shared_advanced_pricing,,batch_fee,Batch Fee,0.30,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,gateway_monthly,Gateway Monthly,10.00,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,minimum_fee,Minimum Fee,25.00,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,etf,ETF,375.00,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,chargeback_fee,Chargeback Fee,25.00,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,application_fee,Application Fee,0,currency,internal_configured,reference_default,implementation reference,Intentional zero reference value; do not collapse with null.
+shared_advanced_pricing,,statement_fee,Statement Fee,5.00,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,retrieval,Retrieval,25.00,currency,internal_configured,reference_default,implementation reference,Approved label cleanup applied.
+shared_advanced_pricing,,avs,AVS,0.05,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,voice_auth,Voice Auth,1.00,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,pci_program_cost,PCI Program Cost,7.00,currency,internal_configured,reference_default,implementation reference,Public disclosure candidacy belongs to implementation reference.
+shared_advanced_pricing,,gateway_setup,Gateway Setup,null,currency,internal_configured,reference_default,implementation reference,Null means not configured in the reference contract.
+shared_advanced_pricing,,wireless_fee_monthly,Wireless Fee Monthly,null,currency,internal_configured,reference_default,implementation reference,Null means not configured in the reference contract.
+shared_advanced_pricing,,wireless_activation_fee,Wireless Activation Fee,null,currency,internal_configured,reference_default,implementation reference,Approved label cleanup applied; null means not configured.
+shared_advanced_pricing,,clover_monthly,Clover Monthly,null,currency,internal_configured,reference_default,implementation reference,Null means not configured in the reference contract.
+admin_defaults,,discount,Discount,Daily,text,internal_setup,reference_default,implementation reference,Admin default; public visibility is not automatic.
+admin_defaults,,card_acceptance,Card Acceptance,All,text,internal_setup,reference_default,implementation reference,Admin default; public visibility is not automatic.
+admin_defaults,,pci_program_billed,PCI Program Billed,Monthly,text,internal_setup,reference_default,implementation reference,Admin default; public visibility is not automatic.
+admin_defaults,,additional_card_types,Additional Card Types,None,text,internal_setup,reference_default,implementation reference,Admin default; public visibility is not automatic.
+equipment,,equipment_used,Equipment Used,Gateway,text,internal_only,reference_default,implementation reference,Equipment implementation belongs to implementation reference and should not be exposed publicly by default.
+equipment,,equipment_provided_by,Equipment Provided By,ISO,text,internal_only,reference_default,implementation reference,Approved label cleanup applied; equipment implementation belongs to implementation reference.

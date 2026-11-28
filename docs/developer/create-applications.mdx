@@ -1,0 +1,131 @@
+---
+title: "Create an Application"
+description: "Send merchant details and pricing. Receive an Application ID and a merchant completion URL."
+---
+
+Start with a [Test key](/credentials) and synthetic data. You only need a business
+legal name and pricing model; the merchant can complete the remaining details.
+
+<div className="payline-doc-figure">
+  <picture noZoom>
+    <source media="(max-width: 560px)" srcSet="/images/docs-assets/application-api-flow-mobile.svg" width="400" height="900" />
+    <img className="payline-doc-image" src="/images/docs-assets/application-api-flow.svg" alt="API flow from merchant details and pricing through Application creation to merchant completion." width="1200" height="520" loading="lazy" noZoom />
+  </picture>
+  <p className="payline-doc-caption">Your server sends merchant details and pricing; Two of Swords returns the merchant completion URL.</p>
+</div>
+
+## Create your first Application
+
+Generate and persist a UUID v4 `requestId` **before sending**. Securely save the
+original body and reuse both for retries of this creation. Replace the sample
+UUID once per new Application, not each time you run the command.
+
+Save as `create.json` in your private working directory:
+
+```json
+{
+  "requestId": "6de50264-993b-4ac3-9232-1b8ca6d784c1",
+  "merchantData": { "business_legal_name": "Sandbox Cedar Shop LLC" },
+  "pricing": { "model": "ic_plus" }
+}
+```
+
+```bash
+curl --silent --show-error --fail-with-body \
+  --request POST "$APPLICATIONS_API_BASE/applications" \
+  --header "Authorization: Bearer $APPLICATIONS_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data-binary @create.json \
+  --dump-header create-headers.txt --output create-response.json
+```
+
+A new Application returns **`201` / `disposition: created`**. An equivalent retry
+returns **`200` / `disposition: recovered`**, the same `applicationId`, and current
+status/handoff. After a successful response, save the ID:
+
+```bash
+APPLICATION_ID="$(jq -er '.applicationId | strings | select(length > 0)' create-response.json)" || exit 1
+export APPLICATION_ID
+```
+
+Open `handoff.url` to [try merchant completion](/merchant-completion). This URL is
+a sensitive merchant credential: deliver it only through your approved channel
+and never log it. Creating an Application does not send email or submit it to a
+processor.
+
+## Merchant details
+
+Use canonical field IDs from the API reference. Unknown and system-owned fields
+are rejected. Ordinary null/blank answers mean absent; valid false and zero remain
+answers. Date of birth and SSN can be supplied independently through protected fields.
+
+Bank prefill is optional and **all-or-none**: omit `bank_name`, `bank_account_type`,
+`bank_routing_number` and `bank_account_number`, or provide all four as valid
+nonblank strings. Partial, null or blank groups fail before creation. The merchant
+can enter an omitted group later. Never use real protected values in example files
+or public tickets. Conditional validation still applies; for example, currently
+processing credit cards requires a current processor.
+
+## Pricing and optional assignment
+
+Choose `ic_plus`, `flat_rate`, `surcharge` or `cash_discount`. Defaults resolve
+once at creation. Omitted numeric overrides keep defaults; explicit null/blank
+numeric overrides become decimal string `"0"`. Send decimal strings, not JSON
+numbers. Nonnumeric settings follow their documented rules.
+
+This second request shows a partial override:
+
+```json
+{
+  "requestId": "09a18e23-e682-4a86-b450-e2aa23125ee3",
+  "merchantData": {
+    "business_legal_name": "Sandbox Cedar Shop LLC",
+    "currently_processing_credit_cards": false
+  },
+  "pricing": {
+    "model": "surcharge",
+    "overrides": { "credit_card_per_transaction_fee": "0.1250", "batch_fee": null }
+  },
+  "ownerUserId": null
+}
+```
+
+`ownerUserId` and `assigneeUserId` are independent optional work assignments,
+not merchant ownership or signer identity. Omitted/null means Unassigned.
+Discover candidates with the separate directory capability:
+
+```bash
+curl --silent --show-error --fail-with-body \
+  "$APPLICATIONS_API_BASE/applications/eligible-users?limit=50" \
+  --header "Authorization: Bearer $APPLICATIONS_API_KEY" \
+  --output eligible-users.json
+```
+
+Use the opaque `nextCursor`, URL-encoded as `cursor`, for the next page. Maximum
+page size is 100. IDs are revalidated at creation; directory results are not
+lasting grants.
+
+<Accordion title="API scope">
+The API provides creation, retrieval, status, signed-file downloads and eligible
+completion-link replacement. It does not provide merchant-field updates, deletion,
+document uploads, signing, processor submission or webhooks. Use the merchant
+journey for remaining inputs and polling for progress.
+</Accordion>
+
+## Recover after a timeout
+
+Retry the saved request ID and original body after backoff. Recovery identity
+includes environment, tenant and stable caller, including across key replacement.
+Equivalent original intent recovers even after merchant edits or changed defaults
+or allocation. Changed intent under the same ID returns `409 request_conflict`.
+Do not replace the original input with current merchant answers when retrying.
+
+Create bodies allow 65,536 UTF-8 bytes, strings 2,048 characters, and numeric
+pricing strings 128 characters. GET and ordinary retries never renew completion
+access. Use [explicit link replacement](/reissue-access) for eligible expired or
+revoked access.
+
+<Note className="payline-callout">
+The shown guide requests passed the [dated Sandbox verification](/#example-verification).
+Use your own authorized Test key and fresh IDs for new operations.
+</Note>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="t d">
+  <title id="t">API flow — create an Application</title>
+  <desc id="d">API flow from merchant details and pricing through Application creation to merchant completion.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0F766E"/>
+    </marker>
+    <style>
+      .lane { font: 600 12px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #536170; letter-spacing: .06em; }
+      .h { font: 600 17px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #172033; }
+      .b { font: 400 14px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #536170; }
+      .m { font: 500 13px "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0F766E; }
+      .box { fill: #FFFFFF; stroke: #DCE3EA; stroke-width: 1.5; }
+      .key { fill: #EAF6F4; stroke: #0F766E; stroke-width: 1.5; }
+      .line { stroke: #0F766E; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+  <rect width="1200" height="520" fill="#FFFFFF"/>
+
+  <text class="lane" x="60" y="70">YOUR SERVER</text>
+  <text class="lane" x="460" y="70">TWO OF SWORDS</text>
+  <text class="lane" x="860" y="70">MERCHANT</text>
+  <line x1="420" y1="56" x2="420" y2="470" stroke="#EEF2F6" stroke-width="1.5"/>
+  <line x1="820" y1="56" x2="820" y2="470" stroke="#EEF2F6" stroke-width="1.5"/>
+
+  <rect class="box" x="60" y="100" width="300" height="140" rx="14"/>
+  <text class="h" x="84" y="138">Send merchant details</text>
+  <text class="h" x="84" y="160">and pricing</text>
+  <text class="b" x="84" y="192">Authenticate with your Test key.</text>
+  <text class="b" x="84" y="214">Create the Application by API.</text>
+
+  <rect class="key" x="460" y="100" width="300" height="140" rx="14"/>
+  <text class="h" x="484" y="138">Application created</text>
+  <text class="b" x="484" y="170">Two of Swords returns the Application</text>
+  <text class="b" x="484" y="192">and its merchant completion URL.</text>
+  <text class="m" x="484" y="222">merchant completion URL</text>
+
+  <rect class="box" x="60" y="300" width="300" height="140" rx="14"/>
+  <text class="h" x="84" y="338">Share the completion URL</text>
+  <text class="b" x="84" y="370">Send the URL to the merchant</text>
+  <text class="b" x="84" y="392">through your own product.</text>
+
+  <rect class="box" x="860" y="300" width="300" height="140" rx="14"/>
+  <text class="h" x="884" y="338">Review and sign</text>
+  <text class="b" x="884" y="370">The merchant reviews the</text>
+  <text class="b" x="884" y="392">Application and pricing, then</text>
+  <text class="b" x="884" y="414">completes consent and signature.</text>
+
+  <path class="line" d="M360 170 H452" marker-end="url(#arrow)"/>
+  <path class="line" d="M610 240 V270 Q610 280 600 280 H220 Q210 280 210 290 V292" marker-end="url(#arrow)"/>
+  <path class="line" d="M360 370 H852" marker-end="url(#arrow)"/>
+</svg>

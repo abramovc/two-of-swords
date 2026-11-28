@@ -1,0 +1,9 @@
+ALTER TABLE "operational_email_notifications" DROP CONSTRAINT "operational_email_notifications_type_check";--> statement-breakpoint
+DROP INDEX "operational_email_notifications_application_type_idx";--> statement-breakpoint
+ALTER TABLE "operational_email_notifications" ADD COLUMN "document_request_round_id" uuid;--> statement-breakpoint
+ALTER TABLE "operational_email_notifications" ADD CONSTRAINT "operational_email_notifications_document_request_round_id_document_request_rounds_id_fk" FOREIGN KEY ("document_request_round_id") REFERENCES "public"."document_request_rounds"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "operational_email_notifications_document_round_id_idx" ON "operational_email_notifications" USING btree ("document_request_round_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "operational_email_notifications_document_round_type_idx" ON "operational_email_notifications" USING btree ("document_request_round_id","notification_type") WHERE "operational_email_notifications"."notification_type" = 'document_request_completed';--> statement-breakpoint
+CREATE UNIQUE INDEX "operational_email_notifications_application_type_idx" ON "operational_email_notifications" USING btree ("application_id","notification_type") WHERE "operational_email_notifications"."notification_type" = 'application_submitted';--> statement-breakpoint
+ALTER TABLE "operational_email_notifications" ADD CONSTRAINT "operational_email_notifications_document_round_scope_check" CHECK ("operational_email_notifications"."notification_type" <> 'document_request_completed' or "operational_email_notifications"."document_request_round_id" is not null);--> statement-breakpoint
+ALTER TABLE "operational_email_notifications" ADD CONSTRAINT "operational_email_notifications_type_check" CHECK ("operational_email_notifications"."notification_type" in ('application_submitted', 'document_request_completed'));

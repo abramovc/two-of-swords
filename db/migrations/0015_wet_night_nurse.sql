@@ -1,0 +1,2 @@
+ALTER TABLE "public_submission_documents" ALTER COLUMN "public_submission_session_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "public_submission_documents" ADD CONSTRAINT "public_submission_documents_parent_scope_check" CHECK ("public_submission_documents"."public_submission_session_id" is not null or "public_submission_documents"."application_id" is not null);

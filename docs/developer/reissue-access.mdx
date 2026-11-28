@@ -1,0 +1,64 @@
+---
+title: "Replace a completion link"
+description: "Replace eligible unsigned access while keeping the same Application and merchant progress."
+---
+
+Use explicit reissue when an unsigned completion link needs replacement. It can
+replace active, expired or revoked access on an eligible unfrozen Application,
+creating a fresh 30-day grant. Answers, protected records, pricing and documents
+remain; old links, cookies and delayed writes lose authority.
+
+## Prepare the replacement
+
+First [get the current handoff](/merchant-completion#get-the-current-link). Use
+its `handoff.id` as `expectedHandoffId`. Generate and persist a **new UUID v4 for
+this reissue operation**, saving its original body before sending.
+
+Replace both illustrative IDs once before the first attempt. Save as `reissue.json`:
+
+```json
+{
+  "requestId": "6e037ebc-8094-4dc9-83e3-dcf3b9bb7505",
+  "expectedHandoffId": "71a6b94b-e538-494f-a7cb-e61dbe9a9871"
+}
+```
+
+```bash
+curl --silent --show-error --fail-with-body \
+  --request POST "$APPLICATIONS_API_BASE/applications/$APPLICATION_ID/handoff/reissue" \
+  --header "Authorization: Bearer $APPLICATIONS_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data-binary @reissue.json \
+  --dump-header reissue-headers.txt --output reissue-response.json
+```
+
+Success returns `disposition: reissued` or `recovered`. Deliver only the current
+usable URL through your approved merchant flow.
+
+## Retry without creating another link
+
+After response loss or `503 operation_unconfirmed`, back off and retry the same
+operation ID and original body. Its identity includes environment, tenant, stable
+caller, Application, operation and request ID. Changing `expectedHandoffId` under
+the same identity returns `request_conflict`.
+
+Competing new operations on one predecessor return `handoff_changed` to the loser.
+Reconcile current state before deciding on another replacement. Same-operation
+recovery returns the current handoff without renewing expiry, even after a later
+reissue or signing. Ordinary create retries and GETs never renew access either.
+
+## Eligibility and limits
+
+Reissue needs `applications:handoff:reissue` and current authorization. Only
+canonical machine-created `draft`/`in_progress` Applications qualify. Archive,
+linked Merchant, ambiguous session authority, building/active signing input or
+accepted signing deny reissue. `signing_input_locked`, `already_signed` and
+`reissue_ineligible` must not trigger a new ceremony. Failed artifact finalization
+is not permission to reopen signed input.
+
+The request allows 1,024 UTF-8 bytes with an 8-second body-read deadline. The
+separate limit is 30 reissue attempts per stable caller per 60 seconds.
+
+<Note className="payline-callout">
+This guide request passed the [dated Sandbox verification](/#example-verification).
+</Note>

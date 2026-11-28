@@ -1,0 +1,1 @@
+ALTER TABLE "public_document_upload_links" ADD COLUMN "public_path" text;

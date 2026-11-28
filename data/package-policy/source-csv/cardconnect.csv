@@ -1,0 +1,44 @@
+Category,Label,Type,Required,Value,On PDF
+business,Legal Name,textfield,Yes,Legal Name,Yes
+business,DBA Name,textfield,Yes,DBA Name,Yes
+business,Tax Filing Name,textfield,Yes,Tax Filing Legal Name,Yes
+business,Tax Filing Method,radios,Yes,EIN,No
+business,Tax ID (EIN),textfield,Yes,98-7321456,Yes
+business,Tax Filing Method: EIN,textfield,Yes,98-7321456,No
+business,Type of Ownership,radios,Yes,LLC,Yes
+business,Choose your industry (click to search),select,Yes,Plumbing and Heating Equipment and Supplies,Yes
+business,Business Description,textfield,Yes,Residential plumbing,Yes
+business,Business Start Date,date,Yes,05/01/2020,Yes
+business,Website,website,Yes,https://plumbing.example/,Yes
+business,Business Phone,phone,Yes,16027509999,Yes
+business,Business Address,address,Yes,400 W Yellow Brick Rd,Yes
+business,City,textfield,Yes,Phoenix,Yes
+business,State,select,Yes,Arizona,Yes
+business,Zip,textfield,Yes,85033,Yes
+business,Legal Mailing Address,address,Yes,400W Yellow Brick Rd,Yes
+business,Legal City,textfield,Yes,Phoenix,Yes
+business,Legal State,select,Yes,Arizona,Yes
+business,Legal Zip,textfield,Yes,85033,Yes
+business,Do you have any owners with 25% or more ownership?,radios,Yes,No,No
+personal,First Name,textfield,Yes,John,Yes
+personal,Last Name,textfield,Yes,Smith,Yes
+personal,Email,email,Yes,john@example.test,Yes
+personal,Phone Number,twilio,Yes,16027507777,Yes
+personal,Home Address,address,Yes,744 West Camelback Road,Yes
+personal,City,textfield,Yes,Phoenix,Yes
+personal,State,select,Yes,Arizona,Yes
+personal,Zip,textfield,Yes,85013,Yes
+personal,Country,textfield,Yes,United,Yes
+personal,Date of Birth,date,Yes,05/01/2026,Yes
+personal,SSN,textfield,Yes,123-98-7654,Yes
+personal,Ownership Pct,number,Yes,50,Yes
+personal,Title,textfield,Yes,President,Yes
+banking,Bank Name,textfield,Yes,Chase,Yes
+banking,Account Type,radios,Yes,Checking,Yes
+banking,Routing Number,textfield,Yes,123888999,Yes
+banking,Account Number,textfield,Yes,100200300,Yes
+processing,Average Monthly Card Volume,number,Yes,50000,Yes
+processing,Average Transaction Amount,number,Yes,750,Yes
+processing,"On average, Products / Services are delivered in:",radios,Yes,0-7 Days,Yes
+processing,Mode of Transaction (total must equal 100%),addsToTotal,Yes,"25, 50, 25",No
+processing,"Do you use any third party provider (TPP) to store, process or transmit cardholder data?",radios,Yes,No,Yes

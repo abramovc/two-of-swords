@@ -1,0 +1,2 @@
+ALTER TABLE "merchants" DROP CONSTRAINT "merchants_mid_check";--> statement-breakpoint
+ALTER TABLE "merchants" ADD CONSTRAINT "merchants_mid_check" CHECK ("merchants"."mid" is null or "merchants"."mid" ~ '^[0-9]+$');
