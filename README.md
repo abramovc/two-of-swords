@@ -1,85 +1,113 @@
 # Two of Swords
 
-A standalone merchant application and intake workspace.
-Two of Swords is source-available under a custom license from Under, Inc.; it is
-not open source. See [LICENSE](LICENSE) for the exact terms and
-[distribution boundaries](docs/publication-blockers.md) for third-party rights
-that the project license does not grant.
+A merchant onboarding and operations workspace: research businesses, collect
+applications and documents, complete supported signing workflows, and track
+merchant relationships and partner residuals.
 
-[Website](https://www.twoofswords.dev/) ·
-[Source repository](https://github.com/abramovc/two-of-swords)
+[See the application](#see-the-application) · [Primitives](#primitives) ·
+[Get started](#getting-started) · [Requirements](#integrations-and-requirements) ·
+[License](#license-in-practice) · [Website](https://www.twoofswords.dev/)
 
-The application retains Next.js/React, Clerk authentication, Neon/Drizzle,
-private Vercel Blob storage, applications, public completion, document collection,
-signing/PDF generation, opportunities, merchant operations, partner APIs and residuals.
+Source-available under a custom license from Under, Inc.; **not open source**.
+See [LICENSE](LICENSE) for the exact terms and [distribution boundaries](docs/publication-blockers.md)
+for third-party rights the project license does not grant.
 
-## Setup
+## See the application
 
-1. Use Node `22.22.0` (`.nvmrc`) and npm, then run `npm ci`.
-2. Copy `.env.example` to `.env.local`. Supply your own Clerk instance and empty
-   Neon database: pooled `DATABASE_URL` for the app and direct `DATABASE_URL_UNPOOLED`
-   for migration transactions. Set `APP_BASE_URL` to the actual local/Preview origin. Configure Clerk email sign-in and localhost redirects; verified
-   email and an enabled, required first name are needed. Last name may be optional.
-   Never copy another installation's environment or data.
-3. Follow [database initialization](docs/database-migrations.md) to verify the
-   target and run `npm run db:migrate` on the empty isolated database.
-4. Set the `SETUP_*` identity values and `BOOTSTRAP_ADMIN_EMAIL`,
-   `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ORGANIZATION_NAME`. Run
-   `npm run setup:first-admin`. This creates an invited local admin, not a Clerk
-   identity. Invite/sign in with that exact verified email in your Clerk instance.
-   Existing first-login handling binds the identity, synchronizes its Clerk name
-   and activates membership. Ensure an existing Clerk account has a nonblank name;
-   the bootstrap name is not an override for an unnamed provider profile.
-   Supply your own legal-policy URLs for working sign-in footer links; see
-   [configuration](docs/configuration.md).
-5. Before protected data/documents/signing, generate a fresh 32-byte encryption key,
-   configure your own **private** Blob store/token, and install the Python requirements
-   into an isolated virtual environment. Set `FISERV_PDF_PYTHON` to that interpreter.
-   The release snapshot omits the two processor PDFs. Supply your own authorized
-   exact versions and run `npm run setup:processor-assets`; see
-   [operator assets](docs/operator-processor-assets.md). Build success without them
-   does not establish PDF/signing readiness.
-   For Vercel PDF execution also configure a fresh worker HMAC secret and the own
-   project automation bypass while preserving Preview protection.
-6. Run `npm run dev`, then open the reported localhost URL. The application works
-   with empty business tables. Optionally set `SAMPLE_DATA_ALLOW=1` and run
-   `npm run setup:sample` after first login for two synthetic merchants.
+Actual application UI, captured locally with **fictional demonstration data**.
+All people, businesses, documents and financial amounts are synthetic. Research
+and provider results are simulated; no live verification, order, message, upload
+or payment occurred. Select an image to view it at full size.
 
-Bootstrap is repeatable for the same invited/active admin. It refuses to rebind
-an existing identity, add a different admin to an initialized workspace, or
-reactivate disabled access. Sensitive reveal, residual approval and partner
-Production grants remain separate capabilities; admin role does not grant them.
+### Opportunities
 
-## Services
+Business research, responsibility and onboarding context before creating an application.
 
-| Capability | Operator configuration |
+[![Opportunities — fictional business research and assignment](docs/screenshots/opportunities-business-research.jpg)](docs/screenshots/opportunities-business-research.jpg)
+
+### Applications
+
+Application status, assignment, completion access and received documents in one overview.
+
+[![Applications — fictional additional-location application overview](docs/screenshots/applications-overview.jpg)](docs/screenshots/applications-overview.jpg)
+
+### Residuals
+
+Monthly revenue, partner allocations and merchant-level results from synthetic inputs.
+
+[![Residuals — illustrative monthly results and partner earnings](docs/screenshots/residuals-monthly-results.jpg)](docs/screenshots/residuals-monthly-results.jpg)
+
+[Explore the full screenshot gallery](docs/screenshot-gallery.md) for the broader
+workspace and selected account-menu tools. [Capture procedure](docs/screenshot-capture.md).
+
+## Primitives
+
+The [primitives documentation](https://www.twoofswords.dev/docs/primitives) describes
+the connected product model. This release supports the following concrete workflows:
+
+| Primitive | In this application |
 | --- | --- |
-| Internal access and data | Clerk and Neon `DATABASE_URL`; standalone arbitrary PostgreSQL transport is not supported by the current Neon adapter |
-| Protected values/documents | Fresh `FORM_SENSITIVE_DATA_KEY`, private Blob token |
-| PDF/signing | Python 3.11+ and `python3 -m pip install -r requirements.txt`, `FISERV_PDF_PYTHON` when needed; existing Vercel Python worker plus HMAC secret when deployed; processor PDFs are operator-supplied and omitted from distributable history |
-| Operational mail | Resend, verified sender, reply-to, recipient list and application URL; both notification flows use the configured list |
-| Assistant/research | OpenAI key; Middesk keys and webhook secret for provider-backed features |
-| Telemetry/Software Intelligence | Optional Sentry/PostHog configuration, read tokens, own project IDs/production host and expected Blob store for each environment |
-| Partner sandbox | Optional independent paired Clerk/database/deployment plus service and readiness configuration; see [configuration](docs/configuration.md) |
-| Scheduled processing | Scheduled processing is disabled: no cron declarations or `CRON_SECRET` are installed; Python packaging remains |
+| **Opportunities** | Enter a business manually, organize research and notes, assign responsibility, and carry supported context into an application. |
+| **Applications** | Save, resume and review merchant intake, pricing, supporting documents and completion status. |
+| **Documents** | Request supporting files through scoped upload links and track collection completeness. |
+| **Online Forms** | Configure reusable intake entry points, attribution and merchant-facing completion. |
+| **Business & Ownership** | Collect business identity and owner details in applications and retain merchant relationship records. |
+| **Electronic Signatures** | Complete the supported one-signer Full Standard merchant signing journey. |
+| **Mapped PDFs** | Populate the existing processor-specific PDF mappings from application data using the exact operator-supplied templates. |
+| **Artifacts** | Keep generated application PDFs and their versions connected to the originating application. |
+| **Risk & Fraud** | Organize business research and supporting evidence for review; underwriting decisions and risk scoring are outside this release. |
+| **Customers** | Continue the relationship in **Merchants**, the app's label for merchant records, with ownership, notes and economics. |
+| **Residuals** | Import monthly reports, review merchant results and partner allocations, and prepare partner statements. |
+| **APIs** | Use scoped opportunity intake and Applications API operations for creation, retrieval, completion handoff and artifacts. |
 
-Unconfigured optional services retain existing unavailable/skipped states. Running
-without their credentials does not make those capabilities operational.
+Signing currently supports one signer in the Full Standard flow, including
+protected same-browser signed-PDF download. Broader completed-copy delivery,
+recovery and generalized signing remain separately scoped. Payment disbursement
+and downstream funding are outside the MVP. See the [current scope](docs/project-overview.md)
+and [API documentation source](docs/README-developer.md).
 
-## Checks and maintenance
+## Getting started
 
-`npm run typecheck`, `npm run lint`, `npm run build`, and `npm run test:extraction`.
-The extraction test replays all migrations into disposable in-memory PostgreSQL
-and exercises bootstrap plus the actual first-login writer using synthetic
-identities. It does not certify Neon concurrency, live Clerk, browser behavior,
-Blob, mail, provider APIs or deployed PDF execution.
+Use Node **22.22.0** and npm. The application uses Next.js/React, Clerk authentication,
+Neon PostgreSQL with Drizzle, and private Vercel Blob storage.
 
-The [installation verification record](docs/installation-verification.md) distinguishes
-completed isolated Development/Preview proof from optional capabilities and a new
-operator's own setup. Source publication does not certify a hosted installation.
+1. Follow the [installation guide](docs/installation.md) to install dependencies,
+   configure your own isolated resources, and initialize an empty database.
+2. Bootstrap the first admin, then sign in with that exact verified email and a
+   nonblank Clerk name. Admin role does not grant every privileged capability.
+3. Start locally with `npm run dev`. Empty business tables are supported; optional
+   synthetic sample merchants can be added after first login.
 
-See [verification scope](docs/extraction.md), [QA process](docs/qa-process.md),
-and [distribution boundaries](docs/publication-blockers.md).
+Before using protected data, documents or signing, complete the encryption,
+storage, Python and [exact processor PDF requirements](docs/operator-processor-assets.md).
+The two processor PDFs are **not distributed**. A successful build does not prove
+PDF/signing readiness or certify a hosted installation.
+
+[Installation & checks](docs/installation.md) · [Environment configuration](docs/configuration.md) ·
+[Database migrations](docs/database-migrations.md) · [Verification record](docs/installation-verification.md)
+
+## Integrations and requirements
+
+These are technical dependencies, separate from the product primitives above.
+
+| Integration | Required for |
+| --- | --- |
+| **Clerk + Neon** | Internal access and application data. The current database adapter requires Neon; arbitrary PostgreSQL transport is not supported. |
+| **Encryption + private Vercel Blob** | Protected values and documents, using an operator-owned key and private store. |
+| **Python 3.11+ + processor PDFs** | PDF/signing workflows. Deployed Vercel execution also needs the authenticated Python worker configuration. |
+| **Middesk** | Optional Opportunities autocomplete and Business Enrichment research, using your test/live keys and webhook secret. Manual opportunity entry works without Middesk. |
+| **OpenAI** | Optional application assistant, using your `OPENAI_API_KEY`. It is separate from Middesk research/enrichment. |
+| **Resend** | Operational notification emails, using your verified sender and configured recipients. |
+| **Sentry / PostHog / Software Intelligence** | Optional telemetry and operational diagnostics, with your project configuration and required read access. |
+| **Partner sandbox** | Optional paired identity, database and deployment services with explicit readiness configuration. |
+
+Unconfigured optional integrations retain unavailable/skipped states; missing
+credentials do not make provider-backed features operational. Scheduled processing
+is disabled: no cron declarations or `CRON_SECRET` are installed.
+
+The [installation guide](docs/installation.md#integrations-and-requirements) and
+[configuration reference](docs/configuration.md) retain the full prerequisites,
+provider settings and environment boundaries. [QA process](docs/qa-process.md).
 
 ## License in practice
 
