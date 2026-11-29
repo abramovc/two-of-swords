@@ -4,7 +4,7 @@ Synthetic demo data. These are direct captures of the application's existing com
 
 Morgan Ellis manages Juniper Trail Outfitters, owned by Avery Quinn, alongside four other fictional merchants. Northstar Partners, represented by Rowan Blake, receives illustrative residual allocations. Juniper's existing merchant relationship and its additional-location application are shown at different lifecycle stages.
 
-Recommended README leads: Opportunities, Applications and Residuals monthly results. Keep this synthetic-data designation with any reused images. The README and website are unchanged.
+Recommended README leads: Opportunities, Applications and Residuals monthly results. Keep this synthetic-data designation with any reused images.
 
 ## Opportunities
 
