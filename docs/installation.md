@@ -76,4 +76,3 @@ operator's own setup. Source publication does not certify a hosted installation.
 
 See [verification scope](extraction.md), [QA process](qa-process.md),
 and [distribution boundaries](publication-blockers.md).
-
